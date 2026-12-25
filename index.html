@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26372d">
+<title>Rise of Nations</title>
+<style>
+:root{
+ --ink:#28342c;--muted:#6d766b;--green:#344b3b;--green2:#526d53;--gold:#b58a45;
+ --paper:#eee5d1;--paper2:#e1d4b8;--line:#c5b590;--red:#8a453b;--blue:#8eafb0;
+ --shadow:0 12px 35px rgba(32,39,31,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:#26372d}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at center,#405746 0,#26372d 65%,#1b2921 100%);color:#e9dfc8;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+#splash:before,#splash:after{content:"";position:absolute;border:1px solid rgba(198,165,102,.18);border-radius:50%;width:min(90vw,780px);aspect-ratio:1}
+#splash:after{width:min(72vw,610px);border-style:dashed;animation:rotate 80s linear infinite}
+.splash-inner{position:relative;z-index:1;padding:24px;animation:appear 1.2s ease both}
+.compass{width:96px;height:96px;margin:0 auto 20px;position:relative;border:2px solid #c7a263;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 7px rgba(199,162,99,.09),inset 0 0 22px rgba(0,0,0,.25)}
+.compass svg{width:72px;height:72px}
+.compass:before,.compass:after{content:"";position:absolute;background:#c7a263}
+.compass:before{width:1px;height:116px;opacity:.38}.compass:after{height:1px;width:116px;opacity:.38}
+.brand-title{font-family:Georgia,serif;font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:clamp(29px,6vw,57px);color:#dfc58e;text-shadow:0 3px 1px #17231b,0 0 22px rgba(208,170,103,.18)}
+.brand-sub{margin-top:13px;font-size:clamp(12px,2vw,17px);letter-spacing:.12em;color:#e2d9c6}
+.splash-line{width:130px;height:1px;background:linear-gradient(90deg,transparent,#c7a263,transparent);margin:22px auto}
+.splash-hint{font:11px Arial,sans-serif;letter-spacing:.16em;color:#b5b69e;text-transform:uppercase}
+@keyframes rotate{to{transform:rotate(360deg)}}@keyframes appear{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+#menuScreen{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 75% 15%,rgba(255,255,255,.55),transparent 34%),linear-gradient(135deg,#d9ccb0,#f1e8d6 45%,#d1c19f)}
+#menuScreen:before{content:"";position:absolute;inset:0;opacity:.15;background-image:repeating-linear-gradient(0deg,transparent 0 4px,rgba(74,61,37,.08) 5px),repeating-linear-gradient(90deg,transparent 0 5px,rgba(74,61,37,.04) 6px);pointer-events:none}
+.menu-card{position:relative;width:min(470px,calc(100vw - 34px));padding:34px 34px 28px;background:rgba(248,242,226,.82);border:1px solid #bca77d;box-shadow:var(--shadow),inset 0 0 0 5px rgba(255,255,255,.28);text-align:center}
+.menu-mark{display:flex;justify-content:center;align-items:center;gap:12px;color:var(--green);font-size:clamp(25px,5vw,39px);line-height:1.04;font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.menu-mark .mini-compass{width:48px;height:48px;flex:none}
+.menu-slogan{font-size:13px;letter-spacing:.04em;color:#73745f;margin:13px 0 28px}
+.menu-divider{height:1px;background:linear-gradient(90deg,transparent,#b7a27b,transparent);margin:18px 0 22px}
+.menu-buttons{display:grid;gap:11px}
+.primary-btn,.secondary-btn,.menu-btn,.action-btn,.tool-btn,.small-btn{border:1px solid #8a7959;background:linear-gradient(#526b53,#344b3b);color:#f3ead6;padding:13px 17px;letter-spacing:.06em;text-transform:uppercase;font-size:13px;box-shadow:0 3px 0 #273a2c;transition:filter .15s,transform .15s}
+.primary-btn:hover,.secondary-btn:hover,.menu-btn:hover,.action-btn:hover,.tool-btn:hover,.small-btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.secondary-btn,.menu-btn.light{background:linear-gradient(#e9dfc9,#d4c5a5);color:#344337;box-shadow:0 3px 0 #a18d67}
+.menu-footer{font:10px Arial,sans-serif;letter-spacing:.14em;color:#87816d;margin-top:22px;text-transform:uppercase}
+#setupScreen{position:fixed;inset:0;background:linear-gradient(135deg,#e1d5bd,#f5eddd);display:grid;place-items:center;padding:20px;z-index:20}
+.setup-card{width:min(720px,100%);padding:28px;background:#f5efdf;border:1px solid #bca77d;box-shadow:var(--shadow)}
+.eyebrow{font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.18em;color:#8a7858}
+h1,h2,h3,p{margin-top:0}
+.setup-card h2{font-size:30px;margin:8px 0 5px;color:var(--green)}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.info-tile{background:#e8dfcc;padding:15px;border:1px solid #d0c19e}
+.info-tile b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:#7a684b}
+.info-tile span{font-size:19px;color:#344b3b}
+.setup-note{font:13px/1.6 Arial,sans-serif;color:#696d5e}
+.setup-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+#settingsModal,#eventModal{position:fixed;inset:0;z-index:60;background:rgba(16,25,19,.65);display:grid;place-items:center;padding:16px}
+.modal-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:#f0e7d4;border:1px solid #bda779;padding:24px;box-shadow:var(--shadow)}
+.modal-card h2{color:var(--green);margin:5px 0 16px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #d3c5a5;font:14px Arial,sans-serif}
+.setting-row input[type=checkbox]{width:19px;height:19px;accent-color:#536d52}
+.setting-row input[type=range]{width:130px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+#gameScreen{position:fixed;inset:0;background:#d7c8aa;display:flex;flex-direction:column}
+#topbar{min-height:62px;background:linear-gradient(#405743,#293d30);color:#efe4cb;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;border-bottom:2px solid #b18b50;box-shadow:0 3px 12px rgba(0,0,0,.18);z-index:5}
+.top-brand{font-weight:bold;letter-spacing:.1em;font-size:16px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.top-brand .top-compass{width:30px;height:30px;border:1px solid #c9a56a;border-radius:50%;display:grid;place-items:center;color:#dbbf87}
+.top-stats{display:flex;gap:13px;align-items:center;justify-content:center;flex:1;flex-wrap:wrap;font:12px Arial,sans-serif}
+.stat{white-space:nowrap;color:#e8dfcb}.stat strong{color:#f0c77c;margin-left:4px;font-weight:700}
+.top-controls{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.date-label{font:12px Arial,sans-serif;color:#f1d8a7;margin-right:5px}
+.small-btn{padding:8px 10px;font:11px Arial,sans-serif}
+.small-btn.active{background:linear-gradient(#c39a56,#9c7137);color:#fff7e6;box-shadow:0 2px 0 #6b4d2a}
+#gameLayout{flex:1;min-height:0;display:grid;grid-template-columns:68px minmax(0,1fr) 300px}
+#leftTools{background:linear-gradient(#e8dec8,#d6c6a5);border-right:1px solid #bba77d;padding:10px 6px;display:flex;flex-direction:column;gap:8px;z-index:4}
+.tool-btn{padding:11px 3px;box-shadow:none;background:linear-gradient(#f4eddd,#ded1b5);color:#445342;border-color:#c4b38d;font:10px Arial,sans-serif;letter-spacing:0;text-transform:none;display:flex;flex-direction:column;gap:4px;align-items:center;min-height:58px}
+.tool-btn .tool-icon{font-size:19px}.tool-btn.active{background:linear-gradient(#637e61,#405a43);color:#fff1d8;border-color:#344b3b}
+#mapColumn{min-width:0;display:flex;flex-direction:column;background:#a9c4c5}
+#mapTools{height:43px;flex:none;background:#eee4d0;border-bottom:1px solid #c5b590;display:flex;align-items:center;gap:7px;padding:5px 9px}
+#countrySearch{min-width:100px;max-width:300px;flex:1;border:1px solid #b9a67e;background:#faf5e8;padding:7px 9px;color:#364535;font:12px Arial,sans-serif}
+.map-tool-btn{border:1px solid #aa9974;background:#e8dec9;color:#43513f;padding:6px 10px;font:12px Arial,sans-serif}
+#mapWrap{position:relative;flex:1;min-height:0;overflow:hidden}
+#worldCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#worldCanvas.dragging{cursor:grabbing}
+.map-caption{position:absolute;bottom:9px;left:10px;padding:5px 8px;background:rgba(245,239,222,.78);border:1px solid rgba(154,137,101,.55);font:10px Arial,sans-serif;color:#535d50;pointer-events:none}
+.order-hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(61,81,60,.94);color:#fff1d7;padding:9px 13px;border:1px solid #caa568;font:12px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:90%;text-align:center}
+#rightPanel{background:linear-gradient(#f1e8d6,#e2d5bb);border-left:1px solid #bbaa83;overflow:auto;padding:14px 13px;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c4b38d;padding-bottom:9px;margin-bottom:12px}
+.panel-head h3{margin:0;font-size:16px;color:#354b39}
+.panel-kicker{font:10px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a795c}
+.country-title{font-size:23px;margin:5px 0;color:#354b39}
+.country-sub{font:11px Arial,sans-serif;color:#77735f;margin-bottom:12px}
+.owner-pill{display:inline-block;padding:4px 8px;background:#e8dfca;border:1px solid #c9b894;font:10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#485442}
+.panel-card{background:rgba(255,255,255,.34);border:1px solid #d1c4a4;padding:11px;margin:10px 0}
+.panel-card h4{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#776548;margin:0 0 9px}
+.panel-card p{font:12px/1.5 Arial,sans-serif;color:#5e6658;margin:5px 0}
+.panel-actions{display:grid;gap:7px;margin:10px 0}
+.action-btn{font:11px Arial,sans-serif;padding:9px 10px;text-align:left;letter-spacing:.02em;text-transform:none;box-shadow:none}
+.action-btn.secondary{background:linear-gradient(#e8dfcb,#d5c6a7);color:#3f4d3e}
+.action-btn.danger{background:linear-gradient(#9c594c,#773e36);border-color:#693b34}
+.action-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mini-stat{background:#e8dfcd;border:1px solid #d1c3a2;padding:8px}
+.mini-stat b{display:block;font:10px Arial,sans-serif;color:#82704e;text-transform:uppercase}
+.mini-stat span{display:block;font-size:17px;color:#3e523f;margin-top:3px}
+.unit-card,.tech-card{background:#eee5d4;border:1px solid #d0c09b;padding:10px;margin:8px 0}
+.unit-card-top{display:flex;justify-content:space-between;gap:7px;font-size:13px;font-weight:bold}
+.unit-card small{display:block;font:11px Arial,sans-serif;color:#73735f;margin:5px 0}
+.unit-buttons{display:flex;gap:6px;margin-top:8px}
+.unit-buttons button{flex:1}
+.resource-list{font:12px Arial,sans-serif;line-height:1.9;color:#4f5c4d}
+.resource-list b{float:right;color:#354b39}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;background:rgba(42,59,46,.96);color:#f1e5cc;border:1px solid #c29b5d;padding:10px 16px;box-shadow:var(--shadow);font:12px Arial,sans-serif;max-width:90vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.show{opacity:1}
+#eventModal .modal-card{border-top:5px solid #a87d42}
+.event-date{font:11px Arial,sans-serif;color:#927649;letter-spacing:.15em;text-transform:uppercase}
+.event-desc{font:14px/1.6 Arial,sans-serif;color:#505d4f}
+.event-options{display:grid;gap:8px;margin-top:18px}
+.footer-note{font:10px Arial,sans-serif;color:#8a816d;margin-top:13px;line-height:1.4}
+#cloudStatus{font:11px Arial,sans-serif;color:#756e5e;margin-top:9px;line-height:1.4}
+@media(max-width:980px){
+ #gameLayout{grid-template-columns:58px minmax(0,1fr) 270px}
+ .top-stats{gap:7px;font-size:11px}
+}
+@media(max-width:760px){
+ #topbar{min-height:78px;flex-wrap:wrap;justify-content:center;padding:6px 8px;gap:4px}
+ .top-brand{font-size:13px}.top-brand .top-compass{width:24px;height:24px}
+ .top-stats{order:3;flex-basis:100%;gap:12px}
+ .top-controls{margin-left:auto}
+ #gameLayout{grid-template-columns:49px minmax(0,1fr)}
+ #leftTools{padding:7px 4px;gap:6px}
+ .tool-btn{min-height:54px;font-size:9px}
+ #rightPanel{position:fixed;z-index:12;right:7px;bottom:8px;width:min(330px,calc(100vw - 64px));max-height:46vh;border:1px solid #a9966e;box-shadow:0 6px 20px rgba(0,0,0,.24);padding:10px}
+ #mapTools{height:40px;padding:4px 5px}
+ #countrySearch{font-size:11px}
+ .map-caption{font-size:9px;bottom:4px;left:4px}
+}
+@media(max-width:420px){
+ .stat:nth-child(4){display:none}
+ .date-label{font-size:10px}
+ .small-btn{padding:7px 8px}
+ .menu-card{padding:26px 20px}
+ .setup-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="splash">
+ <div class="splash-inner">
+  <div class="compass">
+   <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#c7a263" stroke-width="1.5"/><circle cx="50" cy="50" r="32" fill="none" stroke="#c7a263" stroke-width=".8" stroke-dasharray="2 4"/><path d="M50 10 L58 45 L90 50 L58 55 L50 90 L42 55 L10 50 L42 45 Z" fill="#c7a263"/><path d="M50 18 L54 48 L50 50 L46 48 Z" fill="#344b3b"/><path d="M82 50 L52 54 L50 50 L52 46 Z" fill="#344b3b"/><circle cx="50" cy="50" r="5" fill="#e8d3a6" stroke="#344b3b" stroke-width="2"/></svg>
+  </div>
+  <div class="brand-title">Rise of Nations</div>
+  <div class="splash-line"></div>
+  <div class="brand-sub">Eine Welt. Tausend Möglichkeiten. Deine Geschichte.</div>
+  <div class="splash-line"></div>
+  <div class="splash-hint">Strategie beginnt mit einer Entscheidung</div>
+ </div>
+</div>
+
+<section id="menuScreen" class="hidden">
+ <div class="menu-card">
+  <div class="menu-mark">
+   <svg class="mini-compass" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="#9e824f" stroke-width="2"/><circle cx="50" cy="50" r="35" fill="none" stroke="#9e824f" stroke-dasharray="2 4"/><path d="M50 8 L59 44 L92 50 L59 56 L50 92 L41 56 L8 50 L41 44 Z" fill="#9e824f"/><circle cx="50" cy="50" r="5" fill="#e7d6b3"/></svg>
+   <span>Rise of<br> Nations</span>
+  </div>
+  <div class="menu-slogan">Eine Welt. Tausend Möglichkeiten. Deine Geschichte.</div>
+  <div class="menu-divider"></div>
+  <div class="menu-buttons">
+   <button class="primary-btn" onclick="openSetup()">Neues Spiel</button>
+   <button class="secondary-btn" id="continueButton" onclick="continueGame()" disabled>Spiel laden</button>
+   <button class="secondary-btn" onclick="openSettings()">Einstellungen</button>
+  </div>
+  <div class="menu-footer">Strategische Weltkarte · Kampagne 1936</div>
+ </div>
+</section>
+
+<section id="setupScreen" class="hidden">
+ <div class="setup-card">
+  <div class="eyebrow">Neue Kampagne · Szenario 01</div>
+  <h2>Der Beginn einer neuen Ära</h2>
+  <p class="setup-note">Du übernimmst die Führung Deutschlands. Entwickle deine Wirtschaft, erforsche Technologien, schließe Abkommen und entscheide, wie sich die Welt entwickelt.</p>
+  <div class="setup-grid">
+   <div class="info-tile"><b>Startdatum</b><span>1. Januar 1936</span></div>
+   <div class="info-tile"><b>Dein Land</b><span>Deutschland</span></div>
+   <div class="info-tile"><b>KI-Nationen</b><span>5 unabhängige Mächte</span></div>
+   <div class="info-tile"><b>Spieltempo</b><span>Pause · 1× · 2×</span></div>
+  </div>
+  <div class="setup-note">Die Weltkarte ist in dieser ersten spielbaren Version geografisch vereinfacht. Die strategische Simulation, Länderinteraktion, Wirtschaft, Forschung und Truppenbewegungen sind bereits aktiv.</div>
+  <div class="setup-actions">
+   <button class="secondary-btn" onclick="showMenu()">Zurück</button>
+   <button class="primary-btn" onclick="startNewGame()">Kampagne beginnen</button>
+  </div>
+ </div>
+</section>
+
+<section id="gameScreen" class="hidden">
+ <header id="topbar">
+  <div class="top-brand"><span class="top-compass">✥</span> RISE OF NATIONS</div>
+  <div class="top-stats">
+   <span class="stat">Geld<strong id="moneyStat">0</strong></span>
+   <span class="stat">Stahl<strong id="steelStat">0</strong></span>
+   <span class="stat">Öl<strong id="oilStat">0</strong></span>
+   <span class="stat">Nahrung<strong id="foodStat">0</strong></span>
+   <span class="stat">Fabriken<strong id="factoryStat">0</strong></span>
+  </div>
+  <div class="top-controls">
+   <span class="date-label" id="dateLabel">01.01.1936</span>
+   <button class="small-btn" id="pauseBtn" onclick="togglePause()">Pause</button>
+   <button class="small-btn active" id="speed1" onclick="setSpeed(1)">1×</button>
+   <button class="small-btn" id="speed2" onclick="setSpeed(2)">2×</button>
+  </div>
+ </header>
+ <div id="gameLayout">
+  <aside id="leftTools">
+   <button class="tool-btn active" data-mode="country" onclick="switchPanel('country')"><span class="tool-icon">🌐</span>Länder</button>
+   <button class="tool-btn" data-mode="military" onclick="switchPanel('military')"><span class="tool-icon">⚔</span>Militär</button>
+   <button class="tool-btn" data-mode="economy" onclick="switchPanel('economy')"><span class="tool-icon">⚒</span>Wirtschaft</button>
+   <button class="tool-btn" data-mode="diplomacy" onclick="switchPanel('diplomacy')"><span class="tool-icon">🤝</span>Diplomatie</button>
+   <button class="tool-btn" data-mode="research" onclick="switchPanel('research')"><span class="tool-icon">⚗</span>Forschung</button>
+  </aside>
+  <main id="mapColumn">
+   <div id="mapTools">
+    <input id="countrySearch" list="countryOptions" placeholder="Land suchen …" autocomplete="off">
+    <datalist id="countryOptions"></datalist>
+    <button class="map-tool-btn" onclick="searchCountry()">Suchen</button>
+    <button class="map-tool-btn" onclick="zoomMap(1.25)">＋</button>
+    <button class="map-tool-btn" onclick="zoomMap(.8)">－</button>
+    <button class="map-tool-btn" onclick="resetMap()">⌖</button>
+   </div>
+   <div id="mapWrap">
+    <canvas id="worldCanvas" aria-label="Interaktive Weltkarte"></canvas>
+    <div id="orderHint" class="order-hint hidden">Wähle jetzt ein Zielland auf der Karte.</div>
+    <div class="map-caption">Kampagne 1936 · Länder anklicken · Ziehen zum Verschieben · Mausrad zum Zoomen</div>
+   </div>
+  </main>
+  <aside id="rightPanel"></aside>
+ </div>
+</section>
+
+<div id="settingsModal" class="hidden">
+ <div class="modal-card">
+  <div class="eyebrow">Spieloptionen</div><h2>Einstellungen</h2>
+  <div class="setting-row"><span>Kartenbeschriftungen</span><input id="labelsToggle" type="checkbox" checked onchange="settings.labels=this.checked;drawMap()"></div>
+  <div class="setting-row"><span>Animationsbewegungen</span><input id="animationsToggle" type="checkbox" checked onchange="settings.animations=this.checked"></div>
+  <div class="setting-row"><span>Musiklautstärke</span><input id="volumeToggle" type="range" min="0" max="100" value="35" onchange="settings.volume=Number(this.value)"></div>
+  <div class="setting-row"><span>Automatisch lokal speichern</span><input id="autosaveToggle" type="checkbox" checked onchange="settings.autosave=this.checked"></div>
+  <div class="panel-card"><h4>Cloud-Speicherung · Firebase</h4><p>Die lokale Speicherung funktioniert sofort. Für Cloud-Speicher müssen in Firebase Anonymous Authentication und Cloud Firestore aktiviert sein.</p><div class="panel-actions"><button class="action-btn" onclick="connectCloud()">Firebase verbinden und Spielstand sichern</button><button class="action-btn secondary" onclick="loadCloudSave()">Cloud-Spielstand laden</button></div><div id="cloudStatus">Noch nicht verbunden. Lokale Spielstände bleiben verfügbar.</div></div>
+  <div class="modal-actions"><button class="secondary-btn" onclick="closeSettings()">Schließen</button></div>
+ </div>
+</div>
+
+<div id="eventModal" class="hidden">
+ <div class="modal-card">
+  <div class="event-date" id="eventDate"></div><h2 id="eventTitle"></h2><p class="event-desc" id="eventText"></p><div class="event-options" id="eventOptions"></div>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const FIREBASE_CONFIG = {
+ apiKey:"AIzaSyBd1BW6khdoJQZMCc16GcNbCth-4HTCfyk",
+ authDomain:"rise-of-nations-dd71d.firebaseapp.com",
+ projectId:"rise-of-nations-dd71d",
+ storageBucket:"rise-of-nations-dd71d.firebasestorage.app",
+ messagingSenderId:"626362574332",
+ appId:"1:626362574332:web:c19ec863faa323faef7e79",
+ measurementId:"G-ZFP413SL9E"
+};
+const AI_NATIONS = [
+ {id:"GBR",name:"Vereinigtes Königreich",iso:"GBR",color:"#718e9a",targets:["Ireland","Iceland","Denmark","Portugal"]},
+ {id:"FRA",name:"Frankreich",iso:"FRA",color:"#7184a5",targets:["Belgium","Luxembourg","Switzerland","Morocco"]},
+ {id:"USSR",name:"Sowjetunion",iso:"RUS",color:"#a66d61",targets:["Finland","Mongolia","Afghanistan","Turkey"]},
+ {id:"ITA",name:"Italien",iso:"ITA",color:"#8c9b6b",targets:["Albania","Greece","Tunisia","Egypt"]},
+ {id:"JPN",name:"Japan",iso:"JPN",color:"#bb8664",targets:["Mongolia","Philippines","Thailand","China"]}
+];
+const PLAYER = {id:"DEU",name:"Deutschland",iso:"DEU",color:"#627b5f"};
+const OWNER_COLORS = {DEU:"#627b5f",GBR:"#718e9a",FRA:"#7184a5",USSR:"#a66d61",ITA:"#8c9b6b",JPN:"#bb8664"};
+const settings = {labels:true,animations:true,volume:35,autosave:true};
+let mapData=[],countryByIso={},game=null,panelMode="country",selectedIso="DEU",selectedUnitId=null,orderMode=false,zoom=1,panX=0,panY=0,canvasCtx=null,baseScale=1,toastTimer=null,tickTimer=null,lastPointer=null,dragMoved=false,cloudApp=null,cloudAuth=null,cloudDb=null,cloudUser=null;
+const canvas=document.getElementById("worldCanvas");
+const ctx=canvas.getContext("2d");
+const saveKey="ron_save_v01";
+function el(id){return document.getElementById(id)}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showToast(message){const node=el("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2600)}
+function hideAllScreens(){["menuScreen","setupScreen","gameScreen","settingsModal"].forEach(id=>el(id).classList.add("hidden"))}
+function showMenu(){clearInterval(tickTimer);el("setupScreen").classList.add("hidden");el("gameScreen").classList.add("hidden");el("settingsModal").classList.add("hidden");el("menuScreen").classList.remove("hidden");updateContinueButton()}
+function openSetup(){el("menuScreen").classList.add("hidden");el("setupScreen").classList.remove("hidden")}
+function openSettings(){el("settingsModal").classList.remove("hidden")}
+function closeSettings(){el("settingsModal").classList.add("hidden")}
+function updateContinueButton(){let ok=false;try{ok=!!localStorage.getItem(saveKey)}catch(e){}el("continueButton").disabled=!ok}
+function buildInitialGame(){
+ const ownership={};
+ mapData.forEach(c=>ownership[c.iso]=c.iso);
+ AI_NATIONS.forEach(n=>ownership[n.iso]=n.id);
+ ownership[PLAYER.iso]=PLAYER.id;
+ return {
+  dateStart:"1936-01-01",dayCount:0,paused:false,speed:1,treasury:560,steel:130,oil:95,food:190,
+  factories:3,barracks:1,refineries:1,political:50,selectedIso:"DEU",
+  countries:ownership,wars:[],alliances:[],tradePacts:[],movements:[],eventsSeen:[],
+  units:[
+   {id:1,type:"Infanterie",icon:"I",strength:100,country:"DEU",kind:"land"},
+   {id:2,type:"Panzerbrigade",icon:"P",strength:115,country:"DEU",kind:"land"},
+   {id:3,type:"Luftwaffe",icon:"L",strength:85,country:"DEU",kind:"air"},
+   {id:4,type:"Flotte",icon:"F",strength:90,country:"DEU",kind:"sea"}
+  ],
+  nextUnitId:5,
+  research:{industry:false,logistics:false,aviation:false,naval:false},
+  ai:AI_NATIONS.map(n=>({id:n.id,money:420,steel:100,oil:80,strength:100,factories:3,relations:0})),
+  log:["1. Januar 1936: Die Kampagne beginnt."]
+ };
+}
+function startNewGame(){
+ game=buildInitialGame();selectedIso="DEU";panelMode="country";selectedUnitId=null;orderMode=false;zoom=1;panX=0;panY=0;
+ el("setupScreen").classList.add("hidden");el("menuScreen").classList.add("hidden");el("gameScreen").classList.remove("hidden");
+ resizeCanvas();renderAll();startClock();saveLocal();showToast("Kampagne gestartet. Deutschland ist deine Nation.");
+}
+function continueGame(){
+ try{
+  const raw=localStorage.getItem(saveKey);if(!raw){showToast("Kein lokaler Spielstand gefunden.");return}
+  game=JSON.parse(raw);selectedIso=game.selectedIso||"DEU";panelMode="country";selectedUnitId=null;orderMode=false;
+  el("menuScreen").classList.add("hidden");el("gameScreen").classList.remove("hidden");resizeCanvas();renderAll();startClock();showToast("Spielstand geladen.");
+ }catch(e){showToast("Spielstand konnte nicht geladen werden: "+e.message)}
+}
+function saveLocal(){
+ if(!game)return;
+ game.selectedIso=selectedIso;
+ try{localStorage.setItem(saveKey,JSON.stringify(game));updateContinueButton()}catch(e){showToast("Speichern im Browser nicht möglich.")}
+}
+function startClock(){clearInterval(tickTimer);if(!game||game.paused)return;tickTimer=setInterval(advanceDay,1000/game.speed)}
+function togglePause(){if(!game)return;game.paused=!game.paused;el("pauseBtn").textContent=game.paused?"Weiter":"Pause";if(game.paused)clearInterval(tickTimer);else startClock();updateSpeedButtons()}
+function setSpeed(speed){if(!game)return;game.speed=speed;game.paused=false;el("pauseBtn").textContent="Pause";startClock();updateSpeedButtons()}
+function updateSpeedButtons(){el("speed1").classList.toggle("active",game?.speed===1);el("speed2").classList.toggle("active",game?.speed===2);el("pauseBtn").classList.toggle("active",!!game?.paused)}
+function getDate(){return new Date(Date.UTC(1936,0,1+(game?.dayCount||0)))}
+function dateText(){const d=getDate();return String(d.getUTCDate()).padStart(2,"0")+"."+String(d.getUTCMonth()+1).padStart(2,"0")+"."+d.getUTCFullYear()}
+function advanceDay(){
+ if(!game||game.paused)return;
+ game.dayCount++;
+ const researchBonus=game.research.industry?1.35:1;
+ game.treasury+=Math.round((8+game.factories*4)*researchBonus);
+ game.steel+=Math.round(game.factories*(game.research.industry?2:1));
+ game.oil+=game.refineries*2+(game.research.logistics?1:0);
+ game.food+=4;
+ game.ai.forEach(ai=>{ai.money+=10+ai.factories*3;ai.steel+=ai.factories;ai.oil+=2;ai.strength+=0.1});
+ processMovements();
+ processAI();
+ checkHistoricalEvents();
+ renderTopbar();
+ if(settings.autosave&&game.dayCount%5===0)saveLocal();
+ if(game.dayCount%10===0)renderPanel();
+}
+function renderTopbar(){
+ if(!game)return;
+ el("moneyStat").textContent=Math.floor(game.treasury).toLocaleString("de-DE");
+ el("steelStat").textContent=Math.floor(game.steel).toLocaleString("de-DE");
+ el("oilStat").textContent=Math.floor(game.oil).toLocaleString("de-DE");
+ el("foodStat").textContent=Math.floor(game.food).toLocaleString("de-DE");
+ el("factoryStat").textContent=game.factories;
+ el("dateLabel").textContent=dateText();
+ updateSpeedButtons();
+}
+function renderAll(){renderTopbar();renderPanel();drawMap()}
+function countryName(c){if(!c)return"Unbekannt";if(c.iso==="RUS")return"Sowjetunion";return c.n||c.en}
+function ownerOf(iso){return game?.countries?.[iso]||iso}
+function ownerName(owner){
+ if(owner==="DEU")return"Deutschland";
+ const ai=AI_NATIONS.find(n=>n.id===owner);if(ai)return ai.name;
+ const c=countryByIso[owner];return c?countryName(c):"Unabhängig";
+}
+function isAI(owner){return AI_NATIONS.some(n=>n.id===owner)}
+function isAtWar(a,b){return game.wars.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))}
+function isAlly(owner){return owner==="DEU"||game.alliances.includes(owner)}
+function countryColor(c){
+ const owner=ownerOf(c.iso);
+ if(OWNER_COLORS[owner])return OWNER_COLORS[owner];
+ let h=0;for(let i=0;i<c.iso.length;i++)h=(h*31+c.iso.charCodeAt(i))%360;
+ return "hsl("+h+", 30%, 78%)";
+}
+function switchPanel(mode){panelMode=mode;document.querySelectorAll(".tool-btn").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));renderPanel()}
+function renderPanel(){
+ if(!game)return;
+ const root=el("rightPanel");
+ if(panelMode==="military")root.innerHTML=renderMilitaryPanel();
+ else if(panelMode==="economy")root.innerHTML=renderEconomyPanel();
+ else if(panelMode==="diplomacy")root.innerHTML=renderDiplomacyPanel();
+ else if(panelMode==="research")root.innerHTML=renderResearchPanel();
+ else root.innerHTML=renderCountryPanel();
+}
+function panelHead(title,sub){return '<div class="panel-head"><div><div class="panel-kicker">'+escapeHtml(sub||"Kampagnenübersicht")+'</div><h3>'+escapeHtml(title)+'</h3></div><span>✥</span></div>'}
+function renderCountryPanel(){
+ const c=countryByIso[selectedIso]||countryByIso.DEU;if(!c)return panelHead("Weltkarte");
+ const owner=ownerOf(c.iso),war=isAtWar("DEU",owner)||isAtWar("DEU",c.iso),ally=isAlly(owner)&&owner!=="DEU";
+ let html=panelHead("Länderübersicht","Ausgewähltes Land");
+ html+='<div class="country-title">'+escapeHtml(countryName(c))+'</div><div class="country-sub">'+escapeHtml(c.en)+' · '+escapeHtml(c.iso)+'</div><span class="owner-pill">'+(owner==="DEU"?"Unter deiner Kontrolle":ally?"Verbündeter":war?"Im Krieg":"Unabhängig / fremdverwaltet")+'</span>';
+ html+='<div class="panel-card"><h4>Politische Lage</h4><p>Verwaltung: <b>'+escapeHtml(ownerName(owner))+'</b></p><p>Beziehung: <b>'+(war?"Kriegszustand":ally?"Verbündet":"Nicht verbündet")+'</b></p><p>Strategischer Status: <b>'+(owner==="DEU"?"Eigenes Gebiet":ally?"Mitverwaltung möglich":"Nur Informationen")+'</b></p></div>';
+ if(owner==="DEU"){
+  html+='<div class="panel-card"><h4>Gebietsverwaltung</h4><p>Dieses Gebiet gehört zu deinem Machtbereich. Du kannst hier Truppen stationieren und den Ausbau deiner Nation verwalten.</p><div class="panel-actions"><button class="action-btn" onclick="switchPanel(\\'military\\')">⚔ Militär verwalten</button><button class="action-btn secondary" onclick="switchPanel(\\'economy\\')">⚒ Wirtschaft verwalten</button></div></div>';
+ }else if(ally){
+  html+='<div class="panel-card"><h4>Mitverwaltung des Verbündeten</h4><p>Du kannst Unterstützung senden und gemeinsame Projekte anstoßen. Die KI behält die eigene Regierung.</p><div class="panel-actions"><button class="action-btn" onclick="sendAid(\\''+escapeHtml(owner)+'\\')">Versorgungshilfe senden</button><button class="action-btn secondary" onclick="jointExercise(\\''+escapeHtml(owner)+'\\')">Gemeinsame Übung</button></div></div>';
+ }else{
+  html+='<div class="panel-card"><h4>Diplomatische Optionen</h4><div class="panel-actions">';
+  if(war){html+='<button class="action-btn" onclick="switchPanel(\\'military\\')">⚔ Militärische Operationen</button><button class="action-btn secondary" onclick="offerPeace(\\''+escapeHtml(owner)+'\\')">Friedensangebot senden</button>'}
+  else{
+   html+='<button class="action-btn" onclick="requestAlliance(\\''+escapeHtml(owner)+'\\')">🤝 Bündnis anbieten</button>';
+   html+='<button class="action-btn secondary" onclick="makeTrade(\\''+escapeHtml(owner)+'\\')">Handelsabkommen anbieten</button>';
+   html+='<button class="action-btn danger" onclick="declareWar(\\''+escapeHtml(owner)+'\\',\\''+escapeHtml(c.iso)+'\\')">Krieg erklären</button>';
+  }
+  html+='</div></div>';
+ }
+ html+='<div class="footer-note">Klicke auf andere Länder, um ihre politische Lage und diplomatischen Möglichkeiten zu prüfen.</div>';
+ return html;
+}
+function renderMilitaryPanel(){
+ let html=panelHead("Streitkräfte","Land · Luft · See");
+ html+='<div class="mini-grid"><div class="mini-stat"><b>Einheiten</b><span>'+game.units.length+'</span></div><div class="mini-stat"><b>Gesamtstärke</b><span>'+Math.round(game.units.reduce((s,u)=>s+u.strength,0))+'</span></div></div>';
+ html+='<div class="panel-card"><h4>Einheiten rekrutieren</h4><p>Rekrutiere neue Verbände. Jede Einheit kann ausgewählt und auf der Karte in ein anderes Gebiet beordert werden.</p><div class="panel-actions">';
+ html+='<button class="action-btn" onclick="recruitUnit(\\'Infanterie\\')">🪖 Infanterie · 60 Geld / 10 Stahl</button>';
+ html+='<button class="action-btn" onclick="recruitUnit(\\'Panzerbrigade\\')">▣ Panzerbrigade · 110 Geld / 30 Stahl / 20 Öl</button>';
+ html+='<button class="action-btn" onclick="recruitUnit(\\'Luftwaffe\\')">✈ Luftwaffe · 100 Geld / 25 Stahl / 25 Öl</button>';
+ html+='<button class="action-btn" onclick="recruitUnit(\\'Flotte\\')">⚓ Flotte · 150 Geld / 45 Stahl / 30 Öl</button></div></div>';
+ const names={Infanterie:"🪖",Panzerbrigade:"▣",Luftwaffe:"✈",Flotte:"⚓"};
+ game.units.forEach(u=>{
+  const c=countryByIso[u.country];
+  html+='<div class="unit-card"><div class="unit-card-top"><span>'+names[u.type]+' '+escapeHtml(u.type)+'</span><span>'+Math.round(u.strength)+' Stärke</span></div><small>Stationiert: '+escapeHtml(c?countryName(c):u.country)+'</small><div class="unit-buttons"><button class="action-btn secondary" onclick="selectUnitForMove('+u.id+')">Marschbefehl</button><button class="action-btn secondary" onclick="renameUnit('+u.id+')">Details</button></div></div>';
+ });
+ if(game.movements.length)html+='<div class="panel-card"><h4>Laufende Operationen</h4>'+game.movements.map(m=>'<p>'+escapeHtml(m.attacker==="DEU"?"Deutschland":ownerName(m.attacker))+' → '+escapeHtml(countryName(countryByIso[m.target]))+' · '+Math.max(0,m.due-game.dayCount)+' Tage</p>').join("")+'</div>';
+ html+='<div class="footer-note">Ein Marschbefehl wird ausgeführt, sobald du ein Zielland auf der Karte auswählst. Für fremde Gebiete muss zuerst ein Kriegszustand bestehen.</div>';
+ return html;
+}
+function renderEconomyPanel(){
+ let html=panelHead("Wirtschaft","Produktion · Infrastruktur");
+ html+='<div class="panel-card"><h4>Ressourcenbestand</h4><div class="resource-list">Geld <b>'+Math.floor(game.treasury)+'</b><br>Stahl <b>'+Math.floor(game.steel)+'</b><br>Öl <b>'+Math.floor(game.oil)+'</b><br>Nahrung <b>'+Math.floor(game.food)+'</b><br>Fabriken <b>'+game.factories+'</b><br>Kasernen <b>'+game.barracks+'</b><br>Raffinerien <b>'+game.refineries+'</b></div></div>';
+ html+='<div class="panel-card"><h4>Ausbauprojekte</h4><div class="panel-actions"><button class="action-btn" onclick="buildStructure(\\'factory\\')">🏭 Fabrik bauen · 150 Geld / 40 Stahl</button><button class="action-btn" onclick="buildStructure(\\'barracks\\')">🏕 Kaserne bauen · 100 Geld / 25 Stahl</button><button class="action-btn" onclick="buildStructure(\\'refinery\\')">⛽ Raffinerie bauen · 170 Geld / 35 Stahl</button></div></div>';
+ html+='<div class="panel-card"><h4>Tägliche Produktion</h4><p>Geld: +'+(8+game.factories*4)+' · Stahl: +'+game.factories+' · Öl: +'+(game.refineries*2)+' · Nahrung: +4</p></div>';
+ html+='<div class="footer-note">Fabriken erhöhen Geld- und Stahlproduktion. Raffinerien liefern Öl für Panzer, Flugzeuge und Schiffe.</div>';
+ return html;
+}
+function renderDiplomacyPanel(){
+ let html=panelHead("Diplomatie","Bündnisse · Handel · Frieden");
+ html+='<div class="panel-card"><h4>Deine Beziehungen</h4><p>Verbündete: <b>'+game.alliances.length+'</b></p><p>Handelsabkommen: <b>'+game.tradePacts.length+'</b></p><p>Laufende Kriege: <b>'+game.wars.filter(w=>w.a==="DEU"||w.b==="DEU").length+'</b></p></div>';
+ html+='<div class="panel-card"><h4>Diplomatie mit dem ausgewählten Land</h4><p><b>'+escapeHtml(countryName(countryByIso[selectedIso]))+'</b></p><div class="panel-actions"><button class="action-btn" onclick="requestAlliance(\\''+escapeHtml(ownerOf(selectedIso))+'\\')">Bündnis anbieten</button><button class="action-btn secondary" onclick="makeTrade(\\''+escapeHtml(ownerOf(selectedIso))+'\\')">Handelsabkommen</button><button class="action-btn secondary" onclick="offerPeace(\\''+escapeHtml(ownerOf(selectedIso))+'\\')">Frieden anbieten</button></div></div>';
+ html+='<div class="panel-card"><h4>Aktuelle Bündnisse</h4>'+(game.alliances.length?game.alliances.map(a=>'<p>🤝 '+escapeHtml(ownerName(a))+'</p>').join(""):'<p>Noch keine Bündnisse geschlossen.</p>')+'</div>';
+ html+='<div class="footer-note">Wähle ein Land auf der Karte, um seine Beziehungen zu prüfen. KI-Nationen können ebenfalls eigene Abkommen schließen.</div>';
+ return html;
+}
+function renderResearchPanel(){
+ const techs=[
+  {id:"industry",name:"Industrielle Effizienz",desc:"Erhöht Geld- und Stahlproduktion.",cost:180,steel:35},
+  {id:"logistics",name:"Logistiknetz",desc:"Verbessert Ölversorgung und Truppenorganisation.",cost:150,steel:30},
+  {id:"aviation",name:"Luftfahrttechnik",desc:"Stärkt Luftverbände.",cost:210,steel:45},
+  {id:"naval",name:"Schiffbau",desc:"Stärkt Flotten und maritime Versorgung.",cost:210,steel:50}
+ ];
+ let html=panelHead("Forschung","Technologiebaum");
+ techs.forEach(t=>{
+  html+='<div class="tech-card"><div class="unit-card-top"><span>'+escapeHtml(t.name)+'</span><span>'+(game.research[t.id]?"✓":t.cost+" Geld")+'</span></div><small>'+escapeHtml(t.desc)+'</small><div class="unit-buttons"><button class="action-btn '+(game.research[t.id]?"secondary":"")+'" '+(game.research[t.id]?"disabled":"")+' onclick="researchTech(\\''+t.id+'\\')">'+(game.research[t.id]?"Erforscht":"Erforschen · "+t.steel+" Stahl")+'</button></div></div>';
+ });
+ html+='<div class="footer-note">Jede Technologie wird dauerhaft freigeschaltet und verbessert deine Nation.</div>';
+ return html;
+}
+function recruitUnit(type){
+ const costs={Infanterie:{money:60,steel:10,oil:0,food:8,strength:80,kind:"land",icon:"I"},Panzerbrigade:{money:110,steel:30,oil:20,food:0,strength:115,kind:"land",icon:"P"},Luftwaffe:{money:100,steel:25,oil:25,food:0,strength:90,kind:"air",icon:"L"},Flotte:{money:150,steel:45,oil:30,food:0,strength:100,kind:"sea",icon:"F"}};
+ const c=costs[type];if(game.treasury<c.money||game.steel<c.steel||game.oil<c.oil||game.food<c.food){showToast("Nicht genügend Ressourcen für "+type+".");return}
+ game.treasury-=c.money;game.steel-=c.steel;game.oil-=c.oil;game.food-=c.food;
+ game.units.push({id:game.nextUnitId++,type,icon:c.icon,strength:c.strength,country:"DEU",kind:c.kind});
+ saveLocal();renderAll();showToast(type+" wurde aufgestellt.");
+}
+function selectUnitForMove(id){selectedUnitId=id;orderMode=true;el("orderHint").classList.remove("hidden");el("orderHint").textContent="Marschbefehl: Wähle jetzt das Zielland auf der Karte.";switchPanel("military")}
+function cancelMove(){orderMode=false;selectedUnitId=null;el("orderHint").classList.add("hidden")}
+function orderUnitTo(iso){
+ const unit=game.units.find(u=>u.id===selectedUnitId);if(!unit){cancelMove();return}
+ const target=countryByIso[iso];if(!target||unit.country===iso){showToast("Dieses Gebiet ist bereits der Standort der Einheit.");return}
+ const owner=ownerOf(iso);
+ if(owner!=="DEU"&&!isAlly(owner)&&!isAtWar("DEU",owner)&&!isAtWar("DEU",iso)){
+  showToast("Zuerst musst du diesem Land den Krieg erklären.");return;
+ }
+ if(game.movements.some(m=>m.unitId===unit.id)){showToast("Diese Einheit ist bereits unterwegs.");return}
+ game.movements.push({attacker:"DEU",unitId:unit.id,from:unit.country,target:iso,due:game.dayCount+4,strength:unit.strength});
+ cancelMove();renderAll();showToast("Marschbefehl nach "+countryName(target)+" erteilt.");
+}
+function declareWar(owner,iso){
+ if(owner==="DEU"){showToast("Dieses Gebiet gehört bereits zu dir.");return}
+ const target=iso||owner;
+ if(isAtWar("DEU",owner)||isAtWar("DEU",target)){showToast("Du befindest dich bereits im Krieg.");return}
+ game.wars.push({a:"DEU",b:owner,started:game.dayCount,target:target});
+ game.political=Math.max(0,game.political-8);game.log.unshift("Deutschland erklärt "+countryName(countryByIso[target])+" den Krieg.");
+ showToast("Kriegszustand mit "+countryName(countryByIso[target])+".");renderAll();saveLocal();
+}
+function requestAlliance(owner){
+ if(owner==="DEU"||game.alliances.includes(owner)){showToast("Dieses Land ist bereits verbündet.");return}
+ if(isAtWar("DEU",owner)){showToast("Während eines Krieges ist kein Bündnis möglich.");return}
+ const ai=game.ai.find(a=>a.id===owner);
+ const chance=ai?0.48+(ai.relations/200):0.7;
+ if(Math.random()<chance){game.alliances.push(owner);game.political+=5;showToast(ownerName(owner)+" nimmt das Bündnisangebot an.");}
+ else{showToast(ownerName(owner)+" lehnt das Bündnisangebot ab.");}
+ saveLocal();renderAll();
+}
+function makeTrade(owner){
+ if(owner==="DEU"||game.tradePacts.includes(owner)){showToast("Es besteht bereits ein Handelsabkommen.");return}
+ if(isAtWar("DEU",owner)){showToast("Handel ist während eines Krieges ausgesetzt.");return}
+ game.tradePacts.push(owner);game.treasury-=20;game.political+=2;showToast("Handelsabkommen mit "+ownerName(owner)+" geschlossen. (20 Geld Verwaltungskosten)");saveLocal();renderAll();
+}
+function offerPeace(owner){
+ const war=game.wars.find(w=>(w.a==="DEU"&&w.b===owner)||(w.b==="DEU"&&w.a===owner));
+ if(!war){showToast("Es gibt keinen Krieg mit diesem Land.");return}
+ if(Math.random()<.7){game.wars=game.wars.filter(w=>w!==war);showToast("Friedensvertrag mit "+ownerName(owner)+" geschlossen.");}
+ else showToast(ownerName(owner)+" lehnt das Friedensangebot ab.");
+ saveLocal();renderAll();
+}
+function sendAid(owner){
+ if(game.treasury<70||game.food<25){showToast("Für die Hilfe fehlen Geld oder Nahrung.");return}
+ game.treasury-=70;game.food-=25;const ai=game.ai.find(a=>a.id===owner);if(ai)ai.relations+=15;showToast("Versorgungshilfe an "+ownerName(owner)+" gesendet.");saveLocal();renderAll();
+}
+function jointExercise(owner){
+ const ai=game.ai.find(a=>a.id===owner);if(ai)ai.strength+=10;game.treasury-=35;showToast("Gemeinsame Übung mit "+ownerName(owner)+" abgeschlossen.");saveLocal();renderAll();
+}
+function buildStructure(type){
+ const cfg={factory:{money:150,steel:40,key:"factories",name:"Fabrik"},barracks:{money:100,steel:25,key:"barracks",name:"Kaserne"},refinery:{money:170,steel:35,key:"refineries",name:"Raffinerie"}}[type];
+ if(!cfg)return;
+ if(game.treasury<cfg.money||game.steel<cfg.steel){showToast("Nicht genügend Geld oder Stahl.");return}
+ game.treasury-=cfg.money;game.steel-=cfg.steel;game[cfg.key]++;showToast(cfg.name+" wurde fertiggestellt.");saveLocal();renderAll();
+}
+function researchTech(id){
+ const cfg={industry:{money:180,steel:35},logistics:{money:150,steel:30},aviation:{money:210,steel:45},naval:{money:210,steel:50}}[id];
+ if(!cfg||game.research[id])return;
+ if(game.treasury<cfg.money||game.steel<cfg.steel){showToast("Für diese Forschung fehlen Ressourcen.");return}
+ game.treasury-=cfg.money;game.steel-=cfg.steel;game.research[id]=true;showToast("Technologie freigeschaltet.");saveLocal();renderAll();
+}
+function processAI(){
+ if(game.dayCount%18!==0)return;
+ AI_NATIONS.forEach(n=>{
+  const ai=game.ai.find(a=>a.id===n.id);if(!ai)return;
+  if(game.wars.some(w=>w.a===n.id||w.b===n.id))return;
+  const target=n.targets.map(name=>mapData.find(c=>c.en===name)).find(c=>c&&ownerOf(c.iso)===c.iso&&!isAtWar(n.id,c.iso));
+  if(target&&Math.random()<.55){
+   game.wars.push({a:n.id,b:target.iso,started:game.dayCount,target:target.iso});
+   game.movements.push({attacker:n.id,from:n.iso,target:target.iso,due:game.dayCount+5,strength:ai.strength+Math.random()*35});
+   game.log.unshift(n.name+" beginnt eine Operation gegen "+countryName(target)+".");
+   showToast(n.name+" beginnt eine militärische Operation.");
+  }else if(!target&&Math.random()<.25){
+   const others=AI_NATIONS.filter(x=>x.id!==n.id&&!isAtWar(n.id,x.id)&&!game.alliances.includes(x.id));
+   if(others.length){const partner=others[Math.floor(Math.random()*others.length)];game.log.unshift(n.name+" nimmt diplomatische Gespräche mit "+partner.name+" auf.");}
+  }
+ });
+}
+function processMovements(){
+ const due=game.movements.filter(m=>m.due<=game.dayCount);
+ due.forEach(m=>{
+  const target=countryByIso[m.target];if(!target)return;
+  const attacker=m.attacker;
+  const unit=m.unitId?game.units.find(u=>u.id===m.unitId):null;
+  const defence=ownerOf(m.target)==="DEU"?game.units.filter(u=>u.country===m.target).reduce((s,u)=>s+u.strength,0):isAI(ownerOf(m.target))?((game.ai.find(a=>a.id===ownerOf(m.target))||{}).strength||75):42;
+  let attack=m.strength+(Math.random()*55);
+  if(attacker==="DEU"&&game.research.aviation)attack*=1.1;
+  if(attacker==="DEU"&&game.research.logistics)attack*=1.05;
+  if(attack>=defence*.82){
+   game.countries[m.target]=attacker;
+   if(unit)unit.country=m.target;
+   if(attacker==="DEU")game.political+=3;
+   game.log.unshift(ownerName(attacker)+" übernimmt "+countryName(target)+".");
+   showToast(countryName(target)+" wurde von "+ownerName(attacker)+" übernommen.");
+   game.wars=game.wars.filter(w=>!((w.a===attacker&&w.b===ownerOf(m.target))||(w.b===attacker&&w.a===ownerOf(m.target))||(w.a===attacker&&w.target===m.target)));
+  }else{
+   if(unit)unit.strength=Math.max(20,unit.strength-25);
+   const ai=game.ai.find(a=>a.id===attacker);if(ai)ai.strength=Math.max(40,ai.strength-20);
+   game.log.unshift("Die Operation in "+countryName(target)+" ist gescheitert.");
+   showToast("Operation gescheitert: "+countryName(target)+" konnte nicht eingenommen werden.");
+  }
+ });
+ game.movements=game.movements.filter(m=>m.due>game.dayCount);
+ if(due.length){saveLocal();renderAll()}
+}
+function checkHistoricalEvents(){
+ if(game.eventsSeen.includes(game.dayCount))return;
+ if(game.dayCount===66){
+  game.eventsSeen.push(game.dayCount);
+  showEvent("7. März 1936 · Rheinland","Die politische Lage in Europa verändert sich. Deine Regierung muss Prioritäten für die kommenden Monate setzen.",[
+   {label:"Diplomatische Zurückhaltung",desc:"Die Regierung investiert in außenpolitische Stabilität.",run:()=>{game.political+=12;game.treasury+=50;}},
+   {label:"Infrastruktur ausbauen",desc:"Zusätzliche Mittel fließen in die heimische Wirtschaft.",run:()=>{game.treasury+=100;game.steel+=20;}}
+  ]);
+ }
+ if(game.dayCount===198){
+  game.eventsSeen.push(game.dayCount);
+  showEvent("17. Juli 1936 · Krise in Spanien","Aus Spanien treffen Meldungen über einen schweren innerstaatlichen Konflikt ein. Andere Mächte beobachten die Lage.",[
+   {label:"Humanitäre Hilfe bereitstellen",desc:"Du stellst Versorgungsgüter zur Verfügung.",run:()=>{game.food=Math.max(0,game.food-35);game.political+=8;}},
+   {label:"Neutral bleiben",desc:"Du konzentrierst dich auf deine eigene Entwicklung.",run:()=>{game.treasury+=70;}}
+  ]);
+ }
+}
+function showEvent(title,text,options){
+ el("eventDate").textContent=dateText();el("eventTitle").textContent=title;el("eventText").textContent=text;
+ el("eventOptions").innerHTML=options.map((o,i)=>'<button class="action-btn" onclick="chooseEvent('+i+')"><b>'+escapeHtml(o.label)+'</b><br><span style="font-weight:normal">'+escapeHtml(o.desc)+'</span></button>').join("");
+ window.pendingEvent=options;el("eventModal").classList.remove("hidden");togglePauseForModal();
+}
+function togglePauseForModal(){if(game&&!game.paused){game.paused=true;clearInterval(tickTimer);el("pauseBtn").textContent="Weiter";updateSpeedButtons()}}
+function chooseEvent(i){const o=window.pendingEvent?.[i];if(o&&o.run)o.run();el("eventModal").classList.add("hidden");window.pendingEvent=null;showToast("Entscheidung umgesetzt.");saveLocal();renderAll()}
+function renameUnit(id){const u=game.units.find(x=>x.id===id);if(!u)return;showToast(u.type+" · Stärke "+Math.round(u.strength)+" · Standort "+countryName(countryByIso[u.country]))}
+function selectCountry(iso){
+ if(!countryByIso[iso])return;
+ if(orderMode){orderUnitTo(iso);return}
+ selectedIso=iso;game.selectedIso=iso;switchPanel(panelMode);drawMap();
+}
+function searchCountry(){
+ const q=el("countrySearch").value.trim().toLocaleLowerCase("de");
+ const c=mapData.find(x=>countryName(x).toLocaleLowerCase("de")===q||x.en.toLowerCase()===q||x.iso.toLowerCase()===q);
+ if(!c){showToast("Land nicht gefunden.");return}
+ selectedIso=c.iso;panX=-c.x*baseScale*zoom;panY=c.y*baseScale*zoom;renderPanel();drawMap();
+}
+function resizeCanvas(){
+ const rect=el("mapWrap").getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));
+ ctx.setTransform(dpr,0,0,dpr,0,0);drawMap();
+}
+function projectionScale(){const w=canvas.clientWidth||800,h=canvas.clientHeight||500;return Math.min(w/360,h/180)*.94}
+function pointXY(lon,lat){const w=canvas.clientWidth,h=canvas.clientHeight;const s=baseScale*zoom;return [w/2+lon*s+panX,h/2-lat*s+panY]}
+function pathPolygon(poly,fill,stroke,lineWidth){
+ ctx.beginPath();
+ poly.forEach(ring=>{
+  ring.forEach((p,i)=>{const xy=pointXY(p[0],p[1]);if(i===0)ctx.moveTo(xy[0],xy[1]);else ctx.lineTo(xy[0],xy[1])});
+  ctx.closePath();
+ });
+ if(fill){ctx.fillStyle=fill;try{ctx.fill("evenodd")}catch(e){ctx.fill()}}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth||.6;ctx.stroke()}
+}
+function drawMap(){
+ if(!canvas||!ctx||!canvas.clientWidth)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#a9c4c5";ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=1;
+ for(let lon=-180;lon<=180;lon+=30){const p1=pointXY(lon,-90),p2=pointXY(lon,90);ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke()}
+ for(let lat=-60;lat<=60;lat+=30){const p1=pointXY(-180,lat),p2=pointXY(180,lat);ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke()}
+ if(!mapData.length){ctx.fillStyle="#304936";ctx.font="16px Georgia";ctx.fillText("Weltkarte wird geladen …",24,36);return}
+ mapData.forEach(c=>{
+  const fill=countryColor(c);const chosen=c.iso===selectedIso;
+  c.g.forEach(poly=>pathPolygon(poly,fill,chosen?"#263b2b":"rgba(67,77,59,.78)",chosen?2.3:.55));
+ });
+ if(settings.labels){
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  const labelList=zoom>1.12?mapData:mapData.filter(c=>["DEU","FRA","GBR","RUS","ITA","JPN","USA","CHN","IND","BRA"].includes(c.iso)||c.iso===selectedIso);
+  labelList.forEach(c=>{
+   if(!c.n)return;const xy=pointXY(c.x,c.y);
+   if(xy[0]<0||xy[0]>w||xy[1]<0||xy[1]>h)return;
+   ctx.font=(c.iso===selectedIso?"bold ":"")+Math.max(9,Math.min(13,10*zoom))+"px Arial";
+   ctx.fillStyle="rgba(35,47,37,.88)";ctx.fillText(countryName(c),xy[0],xy[1]);
+  });
+ }
+ if(game){
+  game.units.forEach(u=>{
+   const c=countryByIso[u.country];if(!c)return;const p=pointXY(c.x,c.y);
+   const offset=game.units.filter(x=>x.country===u.country&&x.id<u.id).length*13;
+   ctx.beginPath();ctx.arc(p[0]+offset,p[1]-17,9,0,Math.PI*2);ctx.fillStyle=u.kind==="air"?"#4d6f9a":u.kind==="sea"?"#456e83":"#384d39";ctx.fill();ctx.strokeStyle="#f2e6ce";ctx.lineWidth=1.3;ctx.stroke();
+   ctx.fillStyle="#fff4dd";ctx.font="bold 9px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(u.icon,p[0]+offset,p[1]-17);
+  });
+  game.movements.forEach(m=>{
+   const from=countryByIso[m.from],to=countryByIso[m.target];if(!from||!to)return;
+   const a=pointXY(from.x,from.y),b=pointXY(to.x,to.y);ctx.beginPath();ctx.setLineDash([6,4]);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=m.attacker==="DEU"?"#304e34":"#8a453b";ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+  });
+ }
+ if(game&&selectedIso&&countryByIso[selectedIso]){
+  const c=countryByIso[selectedIso],p=pointXY(c.x,c.y);ctx.beginPath();ctx.arc(p[0],p[1],5,0,Math.PI*2);ctx.fillStyle="#fff2d6";ctx.fill();ctx.strokeStyle="#344b3b";ctx.lineWidth=2;ctx.stroke();
+ }
+}
+function pointInRing(point,ring){
+ let inside=false;const x=point[0],y=point[1];
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
+  const intersect=((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi+1e-12)+xi);
+  if(intersect)inside=!inside;
+ }
+ return inside;
+}
+function countryAt(lon,lat){
+ for(let i=mapData.length-1;i>=0;i--){
+  const c=mapData[i];
+  for(const poly of c.g){if(poly.length&&pointInRing([lon,lat],poly[0])){let hole=false;for(let k=1;k<poly.length;k++)if(pointInRing([lon,lat],poly[k]))hole=true;if(!hole)return c}}
+ }
+ return null;
+}
+function canvasPointerDown(e){lastPointer={x:e.clientX,y:e.clientY,panX,panY};dragMoved=false;canvas.setPointerCapture(e.pointerId)}
+function canvasPointerMove(e){if(!lastPointer)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;if(Math.abs(dx)+Math.abs(dy)>4)dragMoved=true;if(dragMoved){panX=lastPointer.panX+dx;panY=lastPointer.panY+dy;drawMap();canvas.classList.add("dragging")}}
+function canvasPointerUp(e){
+ if(!lastPointer)return;
+ if(!dragMoved){
+  const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,s=baseScale*zoom;
+  const lon=(x-canvas.clientWidth/2-panX)/s,lat=-(y-canvas.clientHeight/2-panY)/s;
+  const c=countryAt(lon,lat);if(c)selectCountry(c.iso);else{showToast("Kein Land an dieser Stelle gefunden.")}
+ }
+ lastPointer=null;canvas.classList.remove("dragging");
+}
+function zoomMap(factor){zoom=Math.max(.75,Math.min(5,zoom*factor));drawMap()}
+function resetMap(){zoom=1;panX=0;panY=0;drawMap()}
+canvas.addEventListener("pointerdown",canvasPointerDown);canvas.addEventListener("pointermove",canvasPointerMove);canvas.addEventListener("pointerup",canvasPointerUp);canvas.addEventListener("pointercancel",()=>{lastPointer=null;canvas.classList.remove("dragging")});
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?1.12:.89)},{passive:false});
+window.addEventListener("resize",()=>{if(!el("gameScreen").classList.contains("hidden"))resizeCanvas()});
+async function loadMap(){
+ try{
+  const response=await fetch("./countries.json");if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();mapData=data.features||[];
+  mapData.forEach(c=>countryByIso[c.iso]=c);
+  if(!countryByIso.DEU)throw new Error("Deutschland fehlt in den Kartendaten.");
+  const list=el("countryOptions");list.innerHTML=mapData.map(c=>'<option value="'+escapeHtml(countryName(c))+'"></option>').join("");
+  drawMap();return true;
+ }catch(e){
+  showToast("Weltkarte konnte nicht geladen werden: "+e.message);
+  el("mapWrap").insertAdjacentHTML("beforeend",'<div class="order-hint">Kartendaten fehlen. Bitte Seite neu laden.</div>');
+  return false;
+ }
+}
+async function initializeAnalytics(){
+ try{
+  const appMod=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js");
+  const analyticsMod=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js");
+  cloudApp=appMod.getApps().length?appMod.getApp():appMod.initializeApp(FIREBASE_CONFIG);
+  if(await analyticsMod.isSupported())analyticsMod.getAnalytics(cloudApp);
+ }catch(e){console.info("Firebase Analytics derzeit nicht verfügbar:",e.message)}
+}
+async function connectCloud(){
+ const status=el("cloudStatus");status.textContent="Verbinde mit Firebase …";
+ try{
+  const appMod=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js");
+  const authMod=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js");
+  const dbMod=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js");
+  cloudApp=appMod.getApps().length?appMod.getApp():appMod.initializeApp(FIREBASE_CONFIG);
+  cloudAuth=authMod.getAuth(cloudApp);cloudDb=dbMod.getFirestore(cloudApp);
+  if(!cloudAuth.currentUser)await authMod.signInAnonymously(cloudAuth);
+  cloudUser=cloudAuth.currentUser;
+  if(!cloudUser)throw new Error("Anonyme Anmeldung fehlgeschlagen.");
+  if(!game)throw new Error("Starte zuerst eine Kampagne.");
+  await dbMod.setDoc(dbMod.doc(cloudDb,"saves",cloudUser.uid),{state:game,updatedAt:Date.now(),game:"Rise of Nations"});
+  status.textContent="Verbunden. Cloud-Spielstand wurde gesichert.";
+  showToast("Firebase verbunden und Spielstand gesichert.");
+ }catch(e){
+  status.textContent="Firebase noch nicht bereit: "+e.message+" · Lokales Speichern funktioniert weiterhin.";
+  showToast("Cloud nicht verfügbar. Prüfe Firebase Authentication und Firestore.");
+ }
+}
+async function loadCloudSave(){
+ const status=el("cloudStatus");status.textContent="Suche Cloud-Spielstand …";
+ try{
+  const appMod=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js");
+  const authMod=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js");
+  const dbMod=await import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js");
+  cloudApp=appMod.getApps().length?appMod.getApp():appMod.initializeApp(FIREBASE_CONFIG);cloudAuth=authMod.getAuth(cloudApp);cloudDb=dbMod.getFirestore(cloudApp);
+  if(!cloudAuth.currentUser)await authMod.signInAnonymously(cloudAuth);cloudUser=cloudAuth.currentUser;
+  const snap=await dbMod.getDoc(dbMod.doc(cloudDb,"saves",cloudUser.uid));
+  if(!snap.exists())throw new Error("Für dieses Gerät ist noch kein Cloud-Spielstand vorhanden.");
+  game=snap.data().state;selectedIso=game.selectedIso||"DEU";closeSettings();el("menuScreen").classList.add("hidden");el("gameScreen").classList.remove("hidden");resizeCanvas();renderAll();startClock();
+  status.textContent="Cloud-Spielstand geladen.";showToast("Cloud-Spielstand geladen.");
+ }catch(e){status.textContent="Cloud-Laden nicht möglich: "+e.message+" · Lokale Spielstände bleiben erhalten.";showToast("Cloud-Spielstand konnte nicht geladen werden.")}
+}
+function maybeCloudAutosave(){
+ if(!cloudDb||!cloudUser||!game)return;
+ import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js").then(m=>m.setDoc(m.doc(cloudDb,"saves",cloudUser.uid),{state:game,updatedAt:Date.now(),game:"Rise of Nations"})).catch(e=>console.warn(e));
+}
+const originalSaveLocal=saveLocal;
+saveLocal=function(){originalSaveLocal();maybeCloudAutosave()};
+async function init(){
+ updateContinueButton();
+ await loadMap();
+ await initializeAnalytics();
+ setTimeout(()=>{el("splash").classList.add("hidden");el("menuScreen").classList.remove("hidden")},2600);
+}
+init();
+</script>
+</body>
+</html>
