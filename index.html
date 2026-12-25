@@ -422,6 +422,7 @@ function renderMilitaryPanel(){
   const c=countryByIso[u.country];
   html+='<div class="unit-card"><div class="unit-card-top"><span>'+names[u.type]+' '+escapeHtml(u.type)+'</span><span>'+Math.round(u.strength)+' Stärke</span></div><small>Stationiert: '+escapeHtml(c?countryName(c):u.country)+'</small><div class="unit-buttons"><button class="action-btn secondary" onclick="selectUnitForMove('+u.id+')">Marschbefehl</button><button class="action-btn secondary" onclick="renameUnit('+u.id+')">Details</button></div></div>';
  });
+ if(orderMode)html+='<div class="panel-card"><h4>Marschbefehl aktiv</h4><p>Tippe auf das gewünschte Zielland.</p><button class="action-btn secondary" onclick="cancelMove()">Marschbefehl abbrechen</button></div>';
  if(game.movements.length)html+='<div class="panel-card"><h4>Laufende Operationen</h4>'+game.movements.map(m=>'<p>'+escapeHtml(m.attacker==="DEU"?"Deutschland":ownerName(m.attacker))+' → '+escapeHtml(countryName(countryByIso[m.target]))+' · '+Math.max(0,m.due-game.dayCount)+' Tage</p>').join("")+'</div>';
  html+='<div class="footer-note">Ein Marschbefehl wird ausgeführt, sobald du ein Zielland auf der Karte auswählst. Für fremde Gebiete muss zuerst ein Kriegszustand bestehen.</div>';
  return html;
@@ -546,18 +547,23 @@ function processMovements(){
  due.forEach(m=>{
   const target=countryByIso[m.target];if(!target)return;
   const attacker=m.attacker;
+  const previousOwner=ownerOf(m.target);
   const unit=m.unitId?game.units.find(u=>u.id===m.unitId):null;
-  const defence=ownerOf(m.target)==="DEU"?game.units.filter(u=>u.country===m.target).reduce((s,u)=>s+u.strength,0):isAI(ownerOf(m.target))?((game.ai.find(a=>a.id===ownerOf(m.target))||{}).strength||75):42;
+  const defence=previousOwner==="DEU"?game.units.filter(u=>u.country===m.target).reduce((s,u)=>s+u.strength,0):isAI(previousOwner)?((game.ai.find(a=>a.id===previousOwner)||{}).strength||75):42;
   let attack=m.strength+(Math.random()*55);
   if(attacker==="DEU"&&game.research.aviation)attack*=1.1;
   if(attacker==="DEU"&&game.research.logistics)attack*=1.05;
-  if(attack>=defence*.82){
+  if(attacker==="DEU"&&isAlly(previousOwner)&&previousOwner!=="DEU"){
+   if(unit)unit.country=m.target;
+   game.log.unshift("Einheit nach "+countryName(target)+" verlegt.");
+   showToast("Einheit ist im verbündeten Gebiet eingetroffen.");
+  }else if(attack>=defence*.82){
    game.countries[m.target]=attacker;
    if(unit)unit.country=m.target;
    if(attacker==="DEU")game.political+=3;
    game.log.unshift(ownerName(attacker)+" übernimmt "+countryName(target)+".");
    showToast(countryName(target)+" wurde von "+ownerName(attacker)+" übernommen.");
-   game.wars=game.wars.filter(w=>!((w.a===attacker&&w.b===ownerOf(m.target))||(w.b===attacker&&w.a===ownerOf(m.target))||(w.a===attacker&&w.target===m.target)));
+   game.wars=game.wars.filter(w=>!((w.a===attacker&&w.b===previousOwner)||(w.b===attacker&&w.a===previousOwner)||w.target===m.target));
   }else{
    if(unit)unit.strength=Math.max(20,unit.strength-25);
    const ai=game.ai.find(a=>a.id===attacker);if(ai)ai.strength=Math.max(40,ai.strength-20);
