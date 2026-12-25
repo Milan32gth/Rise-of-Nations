@@ -393,16 +393,16 @@ function renderCountryPanel(){
  html+='<div class="country-title">'+escapeHtml(countryName(c))+'</div><div class="country-sub">'+escapeHtml(c.en)+' · '+escapeHtml(c.iso)+'</div><span class="owner-pill">'+(owner==="DEU"?"Unter deiner Kontrolle":ally?"Verbündeter":war?"Im Krieg":"Unabhängig / fremdverwaltet")+'</span>';
  html+='<div class="panel-card"><h4>Politische Lage</h4><p>Verwaltung: <b>'+escapeHtml(ownerName(owner))+'</b></p><p>Beziehung: <b>'+(war?"Kriegszustand":ally?"Verbündet":"Nicht verbündet")+'</b></p><p>Strategischer Status: <b>'+(owner==="DEU"?"Eigenes Gebiet":ally?"Mitverwaltung möglich":"Nur Informationen")+'</b></p></div>';
  if(owner==="DEU"){
-  html+='<div class="panel-card"><h4>Gebietsverwaltung</h4><p>Dieses Gebiet gehört zu deinem Machtbereich. Du kannst hier Truppen stationieren und den Ausbau deiner Nation verwalten.</p><div class="panel-actions"><button class="action-btn" onclick="switchPanel(\\'military\\')">⚔ Militär verwalten</button><button class="action-btn secondary" onclick="switchPanel(\\'economy\\')">⚒ Wirtschaft verwalten</button></div></div>';
+  html+='<div class="panel-card"><h4>Gebietsverwaltung</h4><p>Dieses Gebiet gehört zu deinem Machtbereich. Du kannst hier Truppen stationieren und den Ausbau deiner Nation verwalten.</p><div class="panel-actions"><button class="action-btn" onclick="switchPanel(\'military\')">⚔ Militär verwalten</button><button class="action-btn secondary" onclick="switchPanel(\'economy\')">⚒ Wirtschaft verwalten</button></div></div>';
  }else if(ally){
-  html+='<div class="panel-card"><h4>Mitverwaltung des Verbündeten</h4><p>Du kannst Unterstützung senden und gemeinsame Projekte anstoßen. Die KI behält die eigene Regierung.</p><div class="panel-actions"><button class="action-btn" onclick="sendAid(\\''+escapeHtml(owner)+'\\')">Versorgungshilfe senden</button><button class="action-btn secondary" onclick="jointExercise(\\''+escapeHtml(owner)+'\\')">Gemeinsame Übung</button></div></div>';
+  html+='<div class="panel-card"><h4>Mitverwaltung des Verbündeten</h4><p>Du kannst Unterstützung senden und gemeinsame Projekte anstoßen. Die KI behält die eigene Regierung.</p><div class="panel-actions"><button class="action-btn" onclick="sendAid(\''+escapeHtml(owner)+'\')">Versorgungshilfe senden</button><button class="action-btn secondary" onclick="jointExercise(\''+escapeHtml(owner)+'\')">Gemeinsame Übung</button></div></div>';
  }else{
   html+='<div class="panel-card"><h4>Diplomatische Optionen</h4><div class="panel-actions">';
-  if(war){html+='<button class="action-btn" onclick="switchPanel(\\'military\\')">⚔ Militärische Operationen</button><button class="action-btn secondary" onclick="offerPeace(\\''+escapeHtml(owner)+'\\')">Friedensangebot senden</button>'}
+  if(war){html+='<button class="action-btn" onclick="switchPanel(\'military\')">⚔ Militärische Operationen</button><button class="action-btn secondary" onclick="offerPeace(\''+escapeHtml(owner)+'\')">Friedensangebot senden</button>'}
   else{
-   html+='<button class="action-btn" onclick="requestAlliance(\\''+escapeHtml(owner)+'\\')">🤝 Bündnis anbieten</button>';
-   html+='<button class="action-btn secondary" onclick="makeTrade(\\''+escapeHtml(owner)+'\\')">Handelsabkommen anbieten</button>';
-   html+='<button class="action-btn danger" onclick="declareWar(\\''+escapeHtml(owner)+'\\',\\''+escapeHtml(c.iso)+'\\')">Krieg erklären</button>';
+   html+='<button class="action-btn" onclick="requestAlliance(\''+escapeHtml(owner)+'\')">🤝 Bündnis anbieten</button>';
+   html+='<button class="action-btn secondary" onclick="makeTrade(\''+escapeHtml(owner)+'\')">Handelsabkommen anbieten</button>';
+   html+='<button class="action-btn danger" onclick="declareWar(\''+escapeHtml(owner)+'\',\''+escapeHtml(c.iso)+'\')">Krieg erklären</button>';
   }
   html+='</div></div>';
  }
@@ -413,10 +413,10 @@ function renderMilitaryPanel(){
  let html=panelHead("Streitkräfte","Land · Luft · See");
  html+='<div class="mini-grid"><div class="mini-stat"><b>Einheiten</b><span>'+game.units.length+'</span></div><div class="mini-stat"><b>Gesamtstärke</b><span>'+Math.round(game.units.reduce((s,u)=>s+u.strength,0))+'</span></div></div>';
  html+='<div class="panel-card"><h4>Einheiten rekrutieren</h4><p>Rekrutiere neue Verbände. Jede Einheit kann ausgewählt und auf der Karte in ein anderes Gebiet beordert werden.</p><div class="panel-actions">';
- html+='<button class="action-btn" onclick="recruitUnit(\\'Infanterie\\')">🪖 Infanterie · 60 Geld / 10 Stahl</button>';
- html+='<button class="action-btn" onclick="recruitUnit(\\'Panzerbrigade\\')">▣ Panzerbrigade · 110 Geld / 30 Stahl / 20 Öl</button>';
- html+='<button class="action-btn" onclick="recruitUnit(\\'Luftwaffe\\')">✈ Luftwaffe · 100 Geld / 25 Stahl / 25 Öl</button>';
- html+='<button class="action-btn" onclick="recruitUnit(\\'Flotte\\')">⚓ Flotte · 150 Geld / 45 Stahl / 30 Öl</button></div></div>';
+ html+='<button class="action-btn" onclick="recruitUnit(\'Infanterie\')">🪖 Infanterie · 60 Geld / 10 Stahl</button>';
+ html+='<button class="action-btn" onclick="recruitUnit(\'Panzerbrigade\')">▣ Panzerbrigade · 110 Geld / 30 Stahl / 20 Öl</button>';
+ html+='<button class="action-btn" onclick="recruitUnit(\'Luftwaffe\')">✈ Luftwaffe · 100 Geld / 25 Stahl / 25 Öl</button>';
+ html+='<button class="action-btn" onclick="recruitUnit(\'Flotte\')">⚓ Flotte · 150 Geld / 45 Stahl / 30 Öl</button></div></div>';
  const names={Infanterie:"🪖",Panzerbrigade:"▣",Luftwaffe:"✈",Flotte:"⚓"};
  game.units.forEach(u=>{
   const c=countryByIso[u.country];
@@ -430,7 +430,7 @@ function renderMilitaryPanel(){
 function renderEconomyPanel(){
  let html=panelHead("Wirtschaft","Produktion · Infrastruktur");
  html+='<div class="panel-card"><h4>Ressourcenbestand</h4><div class="resource-list">Geld <b>'+Math.floor(game.treasury)+'</b><br>Stahl <b>'+Math.floor(game.steel)+'</b><br>Öl <b>'+Math.floor(game.oil)+'</b><br>Nahrung <b>'+Math.floor(game.food)+'</b><br>Fabriken <b>'+game.factories+'</b><br>Kasernen <b>'+game.barracks+'</b><br>Raffinerien <b>'+game.refineries+'</b></div></div>';
- html+='<div class="panel-card"><h4>Ausbauprojekte</h4><div class="panel-actions"><button class="action-btn" onclick="buildStructure(\\'factory\\')">🏭 Fabrik bauen · 150 Geld / 40 Stahl</button><button class="action-btn" onclick="buildStructure(\\'barracks\\')">🏕 Kaserne bauen · 100 Geld / 25 Stahl</button><button class="action-btn" onclick="buildStructure(\\'refinery\\')">⛽ Raffinerie bauen · 170 Geld / 35 Stahl</button></div></div>';
+ html+='<div class="panel-card"><h4>Ausbauprojekte</h4><div class="panel-actions"><button class="action-btn" onclick="buildStructure(\'factory\')">🏭 Fabrik bauen · 150 Geld / 40 Stahl</button><button class="action-btn" onclick="buildStructure(\'barracks\')">🏕 Kaserne bauen · 100 Geld / 25 Stahl</button><button class="action-btn" onclick="buildStructure(\'refinery\')">⛽ Raffinerie bauen · 170 Geld / 35 Stahl</button></div></div>';
  html+='<div class="panel-card"><h4>Tägliche Produktion</h4><p>Geld: +'+(8+game.factories*4)+' · Stahl: +'+game.factories+' · Öl: +'+(game.refineries*2)+' · Nahrung: +4</p></div>';
  html+='<div class="footer-note">Fabriken erhöhen Geld- und Stahlproduktion. Raffinerien liefern Öl für Panzer, Flugzeuge und Schiffe.</div>';
  return html;
@@ -438,7 +438,7 @@ function renderEconomyPanel(){
 function renderDiplomacyPanel(){
  let html=panelHead("Diplomatie","Bündnisse · Handel · Frieden");
  html+='<div class="panel-card"><h4>Deine Beziehungen</h4><p>Verbündete: <b>'+game.alliances.length+'</b></p><p>Handelsabkommen: <b>'+game.tradePacts.length+'</b></p><p>Laufende Kriege: <b>'+game.wars.filter(w=>w.a==="DEU"||w.b==="DEU").length+'</b></p></div>';
- html+='<div class="panel-card"><h4>Diplomatie mit dem ausgewählten Land</h4><p><b>'+escapeHtml(countryName(countryByIso[selectedIso]))+'</b></p><div class="panel-actions"><button class="action-btn" onclick="requestAlliance(\\''+escapeHtml(ownerOf(selectedIso))+'\\')">Bündnis anbieten</button><button class="action-btn secondary" onclick="makeTrade(\\''+escapeHtml(ownerOf(selectedIso))+'\\')">Handelsabkommen</button><button class="action-btn secondary" onclick="offerPeace(\\''+escapeHtml(ownerOf(selectedIso))+'\\')">Frieden anbieten</button></div></div>';
+ html+='<div class="panel-card"><h4>Diplomatie mit dem ausgewählten Land</h4><p><b>'+escapeHtml(countryName(countryByIso[selectedIso]))+'</b></p><div class="panel-actions"><button class="action-btn" onclick="requestAlliance(\''+escapeHtml(ownerOf(selectedIso))+'\')">Bündnis anbieten</button><button class="action-btn secondary" onclick="makeTrade(\''+escapeHtml(ownerOf(selectedIso))+'\')">Handelsabkommen</button><button class="action-btn secondary" onclick="offerPeace(\''+escapeHtml(ownerOf(selectedIso))+'\')">Frieden anbieten</button></div></div>';
  html+='<div class="panel-card"><h4>Aktuelle Bündnisse</h4>'+(game.alliances.length?game.alliances.map(a=>'<p>🤝 '+escapeHtml(ownerName(a))+'</p>').join(""):'<p>Noch keine Bündnisse geschlossen.</p>')+'</div>';
  html+='<div class="footer-note">Wähle ein Land auf der Karte, um seine Beziehungen zu prüfen. KI-Nationen können ebenfalls eigene Abkommen schließen.</div>';
  return html;
@@ -452,7 +452,7 @@ function renderResearchPanel(){
  ];
  let html=panelHead("Forschung","Technologiebaum");
  techs.forEach(t=>{
-  html+='<div class="tech-card"><div class="unit-card-top"><span>'+escapeHtml(t.name)+'</span><span>'+(game.research[t.id]?"✓":t.cost+" Geld")+'</span></div><small>'+escapeHtml(t.desc)+'</small><div class="unit-buttons"><button class="action-btn '+(game.research[t.id]?"secondary":"")+'" '+(game.research[t.id]?"disabled":"")+' onclick="researchTech(\\''+t.id+'\\')">'+(game.research[t.id]?"Erforscht":"Erforschen · "+t.steel+" Stahl")+'</button></div></div>';
+  html+='<div class="tech-card"><div class="unit-card-top"><span>'+escapeHtml(t.name)+'</span><span>'+(game.research[t.id]?"✓":t.cost+" Geld")+'</span></div><small>'+escapeHtml(t.desc)+'</small><div class="unit-buttons"><button class="action-btn '+(game.research[t.id]?"secondary":"")+'" '+(game.research[t.id]?"disabled":"")+' onclick="researchTech(\''+t.id+'\')">'+(game.research[t.id]?"Erforscht":"Erforschen · "+t.steel+" Stahl")+'</button></div></div>';
  });
  html+='<div class="footer-note">Jede Technologie wird dauerhaft freigeschaltet und verbessert deine Nation.</div>';
  return html;
