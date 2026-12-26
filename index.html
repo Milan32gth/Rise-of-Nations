@@ -140,6 +140,31 @@ h1,h2,h3,p{margin-top:0}
  .menu-card{padding:26px 20px}
  .setup-grid{grid-template-columns:1fr}
 }
+
+/* Mobile layout: no floating panel over the world map */
+@media(max-width:760px){
+ #gameScreen{overflow:hidden}
+ #gameLayout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(170px,1fr) auto auto}
+ #mapColumn{grid-row:1;min-height:170px}
+ #rightPanel{position:static;grid-row:2;width:auto;max-height:27vh;min-height:100px;border:0;border-top:1px solid #bbaa83;box-shadow:none;padding:9px 11px;overflow:auto}
+ #leftTools{grid-row:3;display:flex;flex-direction:row;justify-content:space-around;gap:4px;padding:5px;border:0;border-top:1px solid #bbaa83;min-height:54px}
+ .tool-btn{flex:1;min-width:0;min-height:46px;padding:4px 2px;font-size:10px;gap:1px}
+ .tool-btn .tool-icon{font-size:17px}
+ #mapTools{gap:4px}
+ #countrySearch{max-width:none;min-width:0;padding:7px 5px}
+ .map-tool-btn{padding:6px 8px;white-space:nowrap}
+ .map-caption{max-width:90%;font-size:9px}
+ .modal-card{padding:17px;max-height:86dvh}
+}
+@media(max-width:420px){
+ #topbar{min-height:74px}
+ .top-stats{gap:7px;font-size:10px}
+ .top-controls{gap:3px}
+ .small-btn{padding:6px 7px;font-size:10px}
+ #rightPanel{max-height:25vh}
+ .panel-card{padding:8px;margin:7px 0}
+ .country-title{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -283,7 +308,7 @@ function el(id){return document.getElementById(id)}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showToast(message){const node=el("toast");node.textContent=message;node.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove("show"),2600)}
 function hideAllScreens(){["menuScreen","setupScreen","gameScreen","settingsModal"].forEach(id=>el(id).classList.add("hidden"))}
-function showMenu(){clearInterval(tickTimer);el("setupScreen").classList.add("hidden");el("gameScreen").classList.add("hidden");el("settingsModal").classList.add("hidden");el("menuScreen").classList.remove("hidden");updateContinueButton()}
+function showMenu(){if(game)saveLocal();clearInterval(tickTimer);el("setupScreen").classList.add("hidden");el("gameScreen").classList.add("hidden");el("settingsModal").classList.add("hidden");el("menuScreen").classList.remove("hidden");updateContinueButton()}
 function openSetup(){el("menuScreen").classList.add("hidden");el("setupScreen").classList.remove("hidden")}
 function openSettings(){el("settingsModal").classList.remove("hidden")}
 function closeSettings(){el("settingsModal").classList.add("hidden")}
