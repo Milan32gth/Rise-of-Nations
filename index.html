@@ -362,9 +362,10 @@ function advanceDay(){
  game.dayCount++;
  const researchBonus=game.research.industry?1.35:1;
  game.treasury+=Math.round((8+game.factories*4)*researchBonus);
- game.steel+=Math.round(game.factories*(game.research.industry?2:1));
+ game.steel+=Math.round(game.factories*(game.research.industry?2:1)*(game.research.advancedIndustry?1.25:1));
  game.oil+=game.refineries*2+(game.research.logistics?1:0);
  game.food+=4;
+ game.units.forEach(u=>{if(game.research.communications&&game.dayCount%5===0)u.xp=(u.xp||0)+1;});
  game.ai.forEach(ai=>{ai.money+=10+ai.factories*3;ai.steel+=ai.factories;ai.oil+=2;ai.strength+=0.1});
  processMovements();
  processAI();
@@ -445,7 +446,7 @@ function renderMilitaryPanel(){
  const names={Infanterie:"🪖",Panzerbrigade:"▣",Luftwaffe:"✈",Flotte:"⚓"};
  game.units.forEach(u=>{
   const c=countryByIso[u.country];
-  html+='<div class="unit-card"><div class="unit-card-top"><span>'+names[u.type]+' '+escapeHtml(u.type)+'</span><span>'+Math.round(u.strength)+' Stärke</span></div><small>Stationiert: '+escapeHtml(c?countryName(c):u.country)+'</small><div class="unit-buttons"><button class="action-btn secondary" onclick="selectUnitForMove('+u.id+')">Marschbefehl</button><button class="action-btn secondary" onclick="renameUnit('+u.id+')">Details</button></div></div>';
+  html+='<div class="unit-card"><div class="unit-card-top"><span>'+names[u.type]+' '+escapeHtml(u.type)+'</span><span>'+Math.round(u.strength)+' Stärke</span></div><small>Stationiert: '+escapeHtml(c?countryName(c):u.country)+' · XP '+(u.xp||0)+' · Stufe '+(u.level||1)+'</small><div class="unit-buttons"><button class="action-btn secondary" onclick="selectUnitForMove('+u.id+')">Marschbefehl</button><button class="action-btn" onclick="trainUnit('+u.id+')">Trainieren · 25 Geld / 8 Stahl</button><button class="action-btn secondary" onclick="renameUnit('+u.id+')">Details</button></div></div>';
  });
  if(orderMode)html+='<div class="panel-card"><h4>Marschbefehl aktiv</h4><p>Tippe auf das gewünschte Zielland.</p><button class="action-btn secondary" onclick="cancelMove()">Marschbefehl abbrechen</button></div>';
  if(game.movements.length)html+='<div class="panel-card"><h4>Laufende Operationen</h4>'+game.movements.map(m=>'<p>'+escapeHtml(m.attacker==="DEU"?"Deutschland":ownerName(m.attacker))+' → '+escapeHtml(countryName(countryByIso[m.target]))+' · '+Math.max(0,m.due-game.dayCount)+' Tage</p>').join("")+'</div>';
@@ -480,10 +481,16 @@ function renderDiplomacyPanel(){
 }
 function renderResearchPanel(){
  const techs=[
-  {id:"industry",name:"Industrielle Effizienz",desc:"Erhöht Geld- und Stahlproduktion.",cost:180,steel:35},
-  {id:"logistics",name:"Logistiknetz",desc:"Verbessert Ölversorgung und Truppenorganisation.",cost:150,steel:30},
-  {id:"aviation",name:"Luftfahrttechnik",desc:"Stärkt Luftverbände.",cost:210,steel:45},
-  {id:"naval",name:"Schiffbau",desc:"Stärkt Flotten und maritime Versorgung.",cost:210,steel:50}
+  {id:"industry",name:"Industrielle Effizienz",desc:"+35 % Geld- und Stahlproduktion.",cost:180,steel:35},
+  {id:"logistics",name:"Logistiknetz",desc:"+1 Öl pro Tag und +5 % Angriffsstärke.",cost:150,steel:30},
+  {id:"aviation",name:"Luftfahrttechnik",desc:"+10 % Luftwaffenstärke.",cost:210,steel:45},
+  {id:"naval",name:"Moderner Schiffbau",desc:"+15 % Flottenstärke.",cost:210,steel:50},
+  {id:"infantry",name:"Infanterietaktiken",desc:"+15 % Infanteriestärke.",cost:170,steel:30},
+  {id:"armor",name:"Gepanzerte Doktrin",desc:"+15 % Panzerstärke.",cost:230,steel:55},
+  {id:"artillery",name:"Artillerieentwicklung",desc:"+10 % Stärke aller Landverbände.",cost:190,steel:45},
+  {id:"communications",name:"Funk und Aufklärung",desc:"Einheiten sammeln automatisch Erfahrung.",cost:160,steel:35},
+  {id:"medicine",name:"Feldmedizin",desc:"Verluste bei Niederlagen werden reduziert.",cost:150,steel:25},
+  {id:"advancedIndustry",name:"Fortgeschrittene Industrie",desc:"+25 % zusätzliche Stahlproduktion.",cost:280,steel:70}
  ];
  let html=panelHead("Forschung","Technologiebaum");
  techs.forEach(t=>{
@@ -498,6 +505,13 @@ function recruitUnit(type){
  game.treasury-=c.money;game.steel-=c.steel;game.oil-=c.oil;game.food-=c.food;
  game.units.push({id:game.nextUnitId++,type,icon:c.icon,strength:c.strength,country:"DEU",kind:c.kind});
  saveLocal();renderAll();showToast(type+" wurde aufgestellt.");
+}
+function trainUnit(id){
+ const u=game.units.find(x=>x.id===id);if(!u)return;
+ if(game.treasury<25||game.steel<8){showToast("Für das Training fehlen 25 Geld oder 8 Stahl.");return}
+ if((u.level||1)>=5){showToast("Diese Einheit hat bereits Trainingsstufe 5.");return}
+ game.treasury-=25;game.steel-=8;u.xp=(u.xp||0)+25;u.level=(u.level||1)+1;u.strength=Math.min(220,u.strength+10);
+ game.log.unshift(u.type+" erreicht Trainingsstufe "+u.level+".");saveLocal();renderAll();showToast("Einheit trainiert: +10 Stärke.");
 }
 function selectUnitForMove(id){selectedUnitId=id;orderMode=true;el("orderHint").classList.remove("hidden");el("orderHint").textContent="Marschbefehl: Wähle jetzt das Zielland auf der Karte.";switchPanel("military")}
 function cancelMove(){orderMode=false;selectedUnitId=null;el("orderHint").classList.add("hidden")}
@@ -561,7 +575,7 @@ function buildStructure(type){
  game.treasury-=cfg.money;game.steel-=cfg.steel;game[cfg.key]++;showToast(cfg.name+" wurde fertiggestellt.");saveLocal();renderAll();
 }
 function researchTech(id){
- const cfg={industry:{money:180,steel:35},logistics:{money:150,steel:30},aviation:{money:210,steel:45},naval:{money:210,steel:50}}[id];
+ const cfg={industry:{money:180,steel:35},logistics:{money:150,steel:30},aviation:{money:210,steel:45},naval:{money:210,steel:50},infantry:{money:170,steel:30},armor:{money:230,steel:55},artillery:{money:190,steel:45},communications:{money:160,steel:35},medicine:{money:150,steel:25},advancedIndustry:{money:280,steel:70}}[id];
  if(!cfg||game.research[id])return;
  if(game.treasury<cfg.money||game.steel<cfg.steel){showToast("Für diese Forschung fehlen Ressourcen.");return}
  game.treasury-=cfg.money;game.steel-=cfg.steel;game.research[id]=true;showToast("Technologie freigeschaltet.");saveLocal();renderAll();
@@ -694,11 +708,13 @@ function drawMap(){
    const c=countryByIso[u.country];if(!c)return;const p=pointXY(c.x,c.y);
    const offset=game.units.filter(x=>x.country===u.country&&x.id<u.id).length*13;
    ctx.beginPath();ctx.arc(p[0]+offset,p[1]-17,9,0,Math.PI*2);ctx.fillStyle=u.kind==="air"?"#4d6f9a":u.kind==="sea"?"#456e83":"#384d39";ctx.fill();ctx.strokeStyle="#f2e6ce";ctx.lineWidth=1.3;ctx.stroke();
+   if(settings.animations){const pulse=(Math.sin(Date.now()/260+u.id)*.5+.5)*3;ctx.beginPath();ctx.arc(p[0]+offset,p[1]-17,11+pulse,0,Math.PI*2);ctx.strokeStyle="rgba(255,244,221,"+(.25+pulse/12)+")";ctx.lineWidth=1.5;ctx.stroke();}
    ctx.fillStyle="#fff4dd";ctx.font="bold 9px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(u.icon,p[0]+offset,p[1]-17);
   });
   game.movements.forEach(m=>{
    const from=countryByIso[m.from],to=countryByIso[m.target];if(!from||!to)return;
    const a=pointXY(from.x,from.y),b=pointXY(to.x,to.y);ctx.beginPath();ctx.setLineDash([6,4]);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=m.attacker==="DEU"?"#304e34":"#8a453b";ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+   if(settings.animations){const t=(Date.now()/1400)%1,dx=b[0]-a[0],dy=b[1]-a[1];for(let k=0;k<3;k++){const q=(t+k/3)%1;ctx.beginPath();ctx.arc(a[0]+dx*q,a[1]+dy*q,3.2,0,Math.PI*2);ctx.fillStyle=m.attacker==="DEU"?"#f2d18a":"#f1a08a";ctx.fill();}}
   });
  }
  if(game&&selectedIso&&countryByIso[selectedIso]){
@@ -734,6 +750,8 @@ function canvasPointerUp(e){
 }
 function zoomMap(factor){zoom=Math.max(.75,Math.min(12,zoom*factor));drawMap()}
 function resetMap(){zoom=1;panX=0;panY=0;drawMap()}
+function animateMap(){if(game&&!el("gameScreen").classList.contains("hidden")&&settings.animations)drawMap();requestAnimationFrame(animateMap)}
+if(!window.__riseMapAnimation){window.__riseMapAnimation=true;requestAnimationFrame(animateMap)}
 canvas.addEventListener("pointerdown",canvasPointerDown);canvas.addEventListener("pointermove",canvasPointerMove);canvas.addEventListener("pointerup",canvasPointerUp);canvas.addEventListener("pointercancel",()=>{lastPointer=null;canvas.classList.remove("dragging")});
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?1.12:.89)},{passive:false});
 window.addEventListener("resize",()=>{if(!el("gameScreen").classList.contains("hidden"))resizeCanvas()});
