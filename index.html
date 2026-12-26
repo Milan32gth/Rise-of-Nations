@@ -461,11 +461,21 @@ function renderEconomyPanel(){
  return html;
 }
 function renderDiplomacyPanel(){
+ const c=countryByIso[selectedIso]||countryByIso.DEU;
+ const owner=ownerOf(c.iso),war=owner!=="DEU"&&(isAtWar("DEU",owner)||isAtWar("DEU",c.iso)),ally=isAlly(owner)&&owner!=="DEU";
  let html=panelHead("Diplomatie","Bündnisse · Handel · Frieden");
  html+='<div class="panel-card"><h4>Deine Beziehungen</h4><p>Verbündete: <b>'+game.alliances.length+'</b></p><p>Handelsabkommen: <b>'+game.tradePacts.length+'</b></p><p>Laufende Kriege: <b>'+game.wars.filter(w=>w.a==="DEU"||w.b==="DEU").length+'</b></p></div>';
- html+='<div class="panel-card"><h4>Diplomatie mit dem ausgewählten Land</h4><p><b>'+escapeHtml(countryName(countryByIso[selectedIso]))+'</b></p><div class="panel-actions"><button class="action-btn" onclick="requestAlliance(\''+escapeHtml(ownerOf(selectedIso))+'\')">Bündnis anbieten</button><button class="action-btn secondary" onclick="makeTrade(\''+escapeHtml(ownerOf(selectedIso))+'\')">Handelsabkommen</button><button class="action-btn secondary" onclick="offerPeace(\''+escapeHtml(ownerOf(selectedIso))+'\')">Frieden anbieten</button></div></div>';
- html+='<div class="panel-card"><h4>Aktuelle Bündnisse</h4>'+(game.alliances.length?game.alliances.map(a=>'<p>🤝 '+escapeHtml(ownerName(a))+'</p>').join(""):'<p>Noch keine Bündnisse geschlossen.</p>')+'</div>';
- html+='<div class="footer-note">Wähle ein Land auf der Karte, um seine Beziehungen zu prüfen. KI-Nationen können ebenfalls eigene Abkommen schließen.</div>';
+ html+='<div class="panel-card"><h4>Diplomatie mit dem ausgewählten Land</h4><p><b>'+escapeHtml(countryName(c))+'</b></p><p>Staat: <b>'+escapeHtml(ownerName(owner))+'</b></p><div class="panel-actions">';
+ if(owner==="DEU"){
+  html+='<p>Dies ist dein eigenes Gebiet. Wähle ein fremdes Land auf der Karte.</p>';
+ }else if(war){
+  html+='<button class="action-btn secondary" onclick="offerPeace(\''+escapeHtml(owner)+'\')">Friedensangebot senden</button><button class="action-btn" onclick="switchPanel(\'military\')">Militärische Operationen</button>';
+ }else if(ally){
+  html+='<p>Mit Verbündeten kannst du keinen Krieg beginnen.</p><button class="action-btn secondary" onclick="jointExercise(\''+escapeHtml(owner)+'\')">Gemeinsame Übung</button>';
+ }else{
+  html+='<button class="action-btn" onclick="requestAlliance(\''+escapeHtml(owner)+'\')">Bündnis anbieten</button><button class="action-btn secondary" onclick="makeTrade(\''+escapeHtml(owner)+'\')">Handelsabkommen</button><button class="action-btn danger" onclick="declareWar(\''+escapeHtml(owner)+'\',\''+escapeHtml(c.iso)+'\')">⚔ Krieg erklären</button>';
+ }
+ html+='</div></div><div class="footer-note">Wähle ein Land auf der Karte oder über die Suche. Die Kriegserklärung findest du direkt hier im Diplomatie-Menü.</div>';
  return html;
 }
 function renderResearchPanel(){
