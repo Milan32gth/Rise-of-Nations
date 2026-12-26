@@ -366,9 +366,11 @@ function advanceDay(){
  game.oil+=game.refineries*2+(game.research.logistics?1:0);
  game.food+=4;
  game.units.forEach(u=>{if(game.research.communications&&game.dayCount%5===0)u.xp=(u.xp||0)+1;});
- game.ai.forEach(ai=>{ai.money+=10+ai.factories*3;ai.steel+=ai.factories;ai.oil+=2;ai.strength+=0.1});
+ if(game.research.automation){game.treasury+=Math.round((8+game.factories*4)*.2);game.steel+=Math.round(game.factories*.2);}
+ game.ai.forEach(ai=>{ai.money+=10+ai.factories*3;ai.steel+=ai.factories;ai.oil+=2;ai.strength+=0.35+Math.min(.5,game.dayCount/2500)});
  processMovements();
  processAI();
+ checkWorldConquest();
  checkHistoricalEvents();
  renderTopbar();
  if(settings.autosave&&game.dayCount%5===0)saveLocal();
@@ -444,9 +446,14 @@ function renderMilitaryPanel(){
  html+='<button class="action-btn" onclick="recruitUnit(\'Luftwaffe\')">✈ Luftwaffe · 100 Geld / 25 Stahl / 25 Öl</button>';
  html+='<button class="action-btn" onclick="recruitUnit(\'Flotte\')">⚓ Flotte · 150 Geld / 45 Stahl / 30 Öl</button></div></div>';
  const names={Infanterie:"🪖",Panzerbrigade:"▣",Luftwaffe:"✈",Flotte:"⚓"};
- game.units.forEach(u=>{
+ const groups=game.unitGroups||[],groupName=id=>(groups.find(g=>g.id===id)||{}).name||"Ohne Gruppe";
+ const sortedUnits=[...game.units].sort((a,b)=>a.country.localeCompare(b.country)||groupName(a.group).localeCompare(groupName(b.group))||a.type.localeCompare(b.type));
+ let lastHeading="";
+ sortedUnits.forEach(u=>{
   const c=countryByIso[u.country];
-  html+='<div class="unit-card"><div class="unit-card-top"><span>'+names[u.type]+' '+escapeHtml(u.type)+'</span><span>'+Math.round(u.strength)+' Stärke</span></div><small>Stationiert: '+escapeHtml(c?countryName(c):u.country)+' · XP '+(u.xp||0)+' · Stufe '+(u.level||1)+'</small><div class="unit-buttons"><button class="action-btn secondary" onclick="selectUnitForMove('+u.id+')">Marschbefehl</button><button class="action-btn" onclick="trainUnit('+u.id+')">Trainieren · Kosten steigen je Stufe</button><button class="action-btn secondary" onclick="renameUnit('+u.id+')">Details</button></div></div>';
+  const heading=(c?countryName(c):u.country)+" · "+groupName(u.group);
+  if(heading!==lastHeading){html+='<div class="panel-kicker" style="margin:18px 0 7px">'+escapeHtml(heading)+'</div>';lastHeading=heading;}
+  html+='<div class="unit-card"><div class="unit-card-top"><span>'+names[u.type]+' '+escapeHtml(u.type)+'</span><span>'+Math.round(u.strength)+' Stärke</span></div><small>Stationiert: '+escapeHtml(c?countryName(c):u.country)+' · XP '+(u.xp||0)+' · Stufe '+(u.level||1)+'</small><div class="unit-buttons"><button class="action-btn secondary" onclick="selectUnitForMove('+u.id+')">Marschbefehl</button><button class="action-btn" onclick="trainUnit('+u.id+')">Trainieren · Kosten steigen je Stufe</button><button class="action-btn secondary" onclick="assignUnitGroup('+u.id+')">Gruppe</button><button class="action-btn secondary" onclick="renameUnit('+u.id+')">Details</button></div></div>';
  });
  if(orderMode)html+='<div class="panel-card"><h4>Marschbefehl aktiv</h4><p>Tippe auf das gewünschte Zielland.</p><button class="action-btn secondary" onclick="cancelMove()">Marschbefehl abbrechen</button></div>';
  if(game.movements.length)html+='<div class="panel-card"><h4>Laufende Operationen</h4>'+game.movements.map(m=>'<p>'+escapeHtml(m.attacker==="DEU"?"Deutschland":ownerName(m.attacker))+' → '+escapeHtml(countryName(countryByIso[m.target]))+' · '+Math.max(0,m.due-game.dayCount)+' Tage</p>').join("")+'</div>';
@@ -514,7 +521,7 @@ function recruitUnit(type){
  const costs={Infanterie:{money:60,steel:10,oil:0,food:8,strength:80,kind:"land",icon:"I"},Panzerbrigade:{money:110,steel:30,oil:20,food:0,strength:115,kind:"land",icon:"P"},Luftwaffe:{money:100,steel:25,oil:25,food:0,strength:90,kind:"air",icon:"L"},Flotte:{money:150,steel:45,oil:30,food:0,strength:100,kind:"sea",icon:"F"}};
  const c=costs[type];if(game.treasury<c.money||game.steel<c.steel||game.oil<c.oil||game.food<c.food){showToast("Nicht genügend Ressourcen für "+type+".");return}
  game.treasury-=c.money;game.steel-=c.steel;game.oil-=c.oil;game.food-=c.food;
- game.units.push({id:game.nextUnitId++,type,icon:c.icon,strength:c.strength,country:"DEU",kind:c.kind});
+ game.units.push({id:game.nextUnitId++,type,icon:c.icon,strength:c.strength,country:"DEU",kind:c.kind,level:1,xp:0,group:""});
  saveLocal();renderAll();showToast(type+" wurde aufgestellt.");
 }
 function trainUnit(id){
@@ -524,6 +531,17 @@ function trainUnit(id){
  if(game.treasury<moneyCost||game.steel<steelCost){showToast("Benötigt: "+moneyCost+" Geld und "+steelCost+" Stahl.");return}
  game.treasury-=moneyCost;game.steel-=steelCost;u.xp=(u.xp||0)+25;u.level=level+1;u.strength+=10+(game.research.eliteTraining?5:0);
  game.log.unshift(u.type+" erreicht Trainingsstufe "+u.level+".");saveLocal();renderAll();showToast("Einheit trainiert: +10 Stärke.");
+}
+function assignUnitGroup(id){
+ const u=game.units.find(x=>x.id===id);if(!u)return;
+ const groups=Array.isArray(game.unitGroups)?game.unitGroups:[];
+ const names=groups.map((g,i)=>(i+1)+". "+g.name).join("\\n");
+ const choice=prompt("Gruppennamen eingeben (bestehende Gruppe oder neu):\\n"+(names||"Noch keine Gruppen"));
+ if(choice===null)return;
+ const value=choice.trim().slice(0,30);
+ let group=groups.find(g=>g.name.toLowerCase()===value.toLowerCase());
+ if(value&&!group){group={id:"grp_"+Date.now(),name:value};groups.push(group);game.unitGroups=groups;}
+ u.group=group?group.id:"";saveLocal();renderPanel();showToast(group?"Gruppe zugeordnet: "+group.name:"Einheit aus Gruppe entfernt.");
 }
 function selectUnitForMove(id){selectedUnitId=id;orderMode=true;el("orderHint").classList.remove("hidden");el("orderHint").textContent="Marschbefehl: Wähle jetzt das Zielland auf der Karte.";switchPanel("military")}
 function cancelMove(){orderMode=false;selectedUnitId=null;el("orderHint").classList.add("hidden")}
@@ -616,10 +634,17 @@ function processMovements(){
   const attacker=m.attacker;
   const previousOwner=ownerOf(m.target);
   const unit=m.unitId?game.units.find(u=>u.id===m.unitId):null;
-  const defence=previousOwner==="DEU"?game.units.filter(u=>u.country===m.target).reduce((s,u)=>s+u.strength,0):isAI(previousOwner)?((game.ai.find(a=>a.id===previousOwner)||{}).strength||75):42;
+  const defence=previousOwner==="DEU"?game.units.filter(u=>u.country===m.target).reduce((s,u)=>s+u.strength,0)*(game.research.airDefense?1.2:1)*(game.research.advancedRadar?1.15:1):isAI(previousOwner)?((game.ai.find(a=>a.id===previousOwner)||{}).strength||75)*(1+Math.min(.9,game.dayCount/1200)):42*(1+Math.min(.75,game.dayCount/1600));
   let attack=m.strength+(Math.random()*55);
+  if(attacker!=="DEU"&&game.research.intelligence)attack*=.94;
+  if(attacker!=="DEU")attack*=1+Math.min(.8,game.dayCount/1800);
   if(attacker==="DEU"&&game.research.aviation&&unit&&unit.kind==="air")attack*=1.1;
   if(attacker==="DEU"&&game.research.logistics)attack*=1.05;
+  if(attacker==="DEU"&&game.research.militaryDoctrine)attack*=1.15;
+  if(attacker==="DEU"&&game.research.rocketry&&unit&&unit.type==="Panzerbrigade")attack*=1.2;
+  if(attacker==="DEU"&&game.research.navalAviation&&unit&&(unit.kind==="air"||unit.kind==="sea"))attack*=1.2;
+  if(attacker==="DEU"&&game.research.codebreaking)attack*=1.1;
+  if(attacker==="DEU"&&game.research.strategicCommand)attack*=1.1;
   if(attacker==="DEU"&&unit&&unit.type==="Infanterie"&&game.research.infantry)attack*=1.15;
   if(attacker==="DEU"&&unit&&unit.type==="Panzerbrigade"&&game.research.armor)attack*=1.15;
   if(attacker==="DEU"&&unit&&unit.kind==="land"&&game.research.artillery)attack*=1.1;
@@ -636,7 +661,7 @@ function processMovements(){
    showToast(countryName(target)+" wurde von "+ownerName(attacker)+" übernommen.");
    game.wars=game.wars.filter(w=>!((w.a===attacker&&w.b===previousOwner)||(w.b===attacker&&w.a===previousOwner)||w.target===m.target));
   }else{
-   if(unit)unit.strength=Math.max(20,unit.strength-25);
+   if(unit)unit.strength=Math.max(20,unit.strength-(game.research.fieldHospitals?12:25));
    const ai=game.ai.find(a=>a.id===attacker);if(ai)ai.strength=Math.max(40,ai.strength-20);
    game.log.unshift("Die Operation in "+countryName(target)+" ist gescheitert.");
    showToast("Operation gescheitert: "+countryName(target)+" konnte nicht eingenommen werden.");
@@ -644,6 +669,11 @@ function processMovements(){
  });
  game.movements=game.movements.filter(m=>m.due>game.dayCount);
  if(due.length){saveLocal();renderAll()}
+}
+function checkWorldConquest(){
+ if(game.victoryAchieved||!mapData.length)return;
+ const owned=mapData.filter(c=>ownerOf(c.iso)==="DEU").length;
+ if(owned===mapData.length){game.victoryAchieved=true;game.victoryDate=dateText();game.log.unshift("WELTSIEG: Deutschland kontrolliert die gesamte Welt.");saveLocal();showEvent("WELTSIEG · 100 % der Welt kontrolliert","Du hast alle Gebiete eingenommen! Du kannst danach im Sandbox-Modus weiterspielen, deine Armeen weiter ausbauen und neue Ziele setzen.",[{label:"Im Sandbox-Modus weiterspielen",desc:"Die Welt bleibt unter deiner Kontrolle. Das Spiel läuft ohne Ende weiter.",run:()=>{game.sandboxAfterVictory=true;}}]);}
 }
 function checkHistoricalEvents(){
  if(game.eventsSeen.includes(game.dayCount))return;
