@@ -606,8 +606,12 @@ function processMovements(){
   const unit=m.unitId?game.units.find(u=>u.id===m.unitId):null;
   const defence=previousOwner==="DEU"?game.units.filter(u=>u.country===m.target).reduce((s,u)=>s+u.strength,0):isAI(previousOwner)?((game.ai.find(a=>a.id===previousOwner)||{}).strength||75):42;
   let attack=m.strength+(Math.random()*55);
-  if(attacker==="DEU"&&game.research.aviation)attack*=1.1;
+  if(attacker==="DEU"&&game.research.aviation&&unit&&unit.kind==="air")attack*=1.1;
   if(attacker==="DEU"&&game.research.logistics)attack*=1.05;
+  if(attacker==="DEU"&&unit&&unit.type==="Infanterie"&&game.research.infantry)attack*=1.15;
+  if(attacker==="DEU"&&unit&&unit.type==="Panzerbrigade"&&game.research.armor)attack*=1.15;
+  if(attacker==="DEU"&&unit&&unit.kind==="land"&&game.research.artillery)attack*=1.1;
+  if(attacker==="DEU"&&unit&&unit.kind==="sea"&&game.research.naval)attack*=1.15;
   if(attacker==="DEU"&&isAlly(previousOwner)&&previousOwner!=="DEU"){
    if(unit)unit.country=m.target;
    game.log.unshift("Einheit nach "+countryName(target)+" verlegt.");
