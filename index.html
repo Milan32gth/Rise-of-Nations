@@ -247,8 +247,8 @@ h1,h2,h3,p{margin-top:0}
     <input id="countrySearch" list="countryOptions" placeholder="Land suchen …" autocomplete="off">
     <datalist id="countryOptions"></datalist>
     <button class="map-tool-btn" onclick="searchCountry()">Suchen</button>
-    <button class="map-tool-btn" onclick="zoomMap(1.25)">＋</button>
-    <button class="map-tool-btn" onclick="zoomMap(.8)">－</button>
+    <button class="map-tool-btn" onclick="zoomMap(1.5)">＋</button>
+    <button class="map-tool-btn" onclick="zoomMap(.67)">－</button>
     <button class="map-tool-btn" onclick="resetMap()">⌖</button>
    </div>
    <div id="mapWrap">
@@ -471,7 +471,7 @@ function renderDiplomacyPanel(){
  }else if(war){
   html+='<button class="action-btn secondary" onclick="offerPeace(\''+escapeHtml(owner)+'\')">Friedensangebot senden</button><button class="action-btn" onclick="switchPanel(\'military\')">Militärische Operationen</button>';
  }else if(ally){
-  html+='<p>Mit Verbündeten kannst du keinen Krieg beginnen.</p><button class="action-btn secondary" onclick="jointExercise(\''+escapeHtml(owner)+'\')">Gemeinsame Übung</button>';
+  html+='<p>Dieses Land ist verbündet. Du kannst das Bündnis beenden oder einen Krieg erklären.</p><button class="action-btn secondary" onclick="endAlliance(\''+escapeHtml(owner)+'\')">Bündnis beenden</button><button class="action-btn danger" onclick="declareWar(\''+escapeHtml(owner)+'\',\''+escapeHtml(c.iso)+'\')">Krieg erklären</button>';
  }else{
   html+='<button class="action-btn" onclick="requestAlliance(\''+escapeHtml(owner)+'\')">Bündnis anbieten</button><button class="action-btn secondary" onclick="makeTrade(\''+escapeHtml(owner)+'\')">Handelsabkommen</button><button class="action-btn danger" onclick="declareWar(\''+escapeHtml(owner)+'\',\''+escapeHtml(c.iso)+'\')">⚔ Krieg erklären</button>';
  }
@@ -516,9 +516,15 @@ function declareWar(owner,iso){
  if(owner==="DEU"){showToast("Dieses Gebiet gehört bereits zu dir.");return}
  const target=iso||owner;
  if(isAtWar("DEU",owner)||isAtWar("DEU",target)){showToast("Du befindest dich bereits im Krieg.");return}
+ game.alliances=game.alliances.filter(id=>id!==owner);game.tradePacts=game.tradePacts.filter(id=>id!==owner);
  game.wars.push({a:"DEU",b:owner,started:game.dayCount,target:target});
  game.political=Math.max(0,game.political-8);game.log.unshift("Deutschland erklärt "+countryName(countryByIso[target])+" den Krieg.");
  showToast("Kriegszustand mit "+countryName(countryByIso[target])+".");renderAll();saveLocal();
+}
+function endAlliance(owner){
+ if(!game.alliances.includes(owner)){showToast("Kein Bündnis vorhanden.");return}
+ game.alliances=game.alliances.filter(id=>id!==owner);game.political=Math.max(0,game.political-3);
+ saveLocal();renderAll();showToast("Bündnis beendet.");
 }
 function requestAlliance(owner){
  if(owner==="DEU"||game.alliances.includes(owner)){showToast("Dieses Land ist bereits verbündet.");return}
@@ -726,7 +732,7 @@ function canvasPointerUp(e){
  }
  lastPointer=null;canvas.classList.remove("dragging");
 }
-function zoomMap(factor){zoom=Math.max(.75,Math.min(5,zoom*factor));drawMap()}
+function zoomMap(factor){zoom=Math.max(.75,Math.min(12,zoom*factor));drawMap()}
 function resetMap(){zoom=1;panX=0;panY=0;drawMap()}
 canvas.addEventListener("pointerdown",canvasPointerDown);canvas.addEventListener("pointermove",canvasPointerMove);canvas.addEventListener("pointerup",canvasPointerUp);canvas.addEventListener("pointercancel",()=>{lastPointer=null;canvas.classList.remove("dragging")});
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?1.12:.89)},{passive:false});
