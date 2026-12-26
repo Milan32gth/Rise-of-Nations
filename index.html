@@ -446,7 +446,7 @@ function renderMilitaryPanel(){
  const names={Infanterie:"🪖",Panzerbrigade:"▣",Luftwaffe:"✈",Flotte:"⚓"};
  game.units.forEach(u=>{
   const c=countryByIso[u.country];
-  html+='<div class="unit-card"><div class="unit-card-top"><span>'+names[u.type]+' '+escapeHtml(u.type)+'</span><span>'+Math.round(u.strength)+' Stärke</span></div><small>Stationiert: '+escapeHtml(c?countryName(c):u.country)+' · XP '+(u.xp||0)+' · Stufe '+(u.level||1)+'</small><div class="unit-buttons"><button class="action-btn secondary" onclick="selectUnitForMove('+u.id+')">Marschbefehl</button><button class="action-btn" onclick="trainUnit('+u.id+')">Trainieren · 25 Geld / 8 Stahl</button><button class="action-btn secondary" onclick="renameUnit('+u.id+')">Details</button></div></div>';
+  html+='<div class="unit-card"><div class="unit-card-top"><span>'+names[u.type]+' '+escapeHtml(u.type)+'</span><span>'+Math.round(u.strength)+' Stärke</span></div><small>Stationiert: '+escapeHtml(c?countryName(c):u.country)+' · XP '+(u.xp||0)+' · Stufe '+(u.level||1)+'</small><div class="unit-buttons"><button class="action-btn secondary" onclick="selectUnitForMove('+u.id+')">Marschbefehl</button><button class="action-btn" onclick="trainUnit('+u.id+')">Trainieren · Kosten steigen je Stufe</button><button class="action-btn secondary" onclick="renameUnit('+u.id+')">Details</button></div></div>';
  });
  if(orderMode)html+='<div class="panel-card"><h4>Marschbefehl aktiv</h4><p>Tippe auf das gewünschte Zielland.</p><button class="action-btn secondary" onclick="cancelMove()">Marschbefehl abbrechen</button></div>';
  if(game.movements.length)html+='<div class="panel-card"><h4>Laufende Operationen</h4>'+game.movements.map(m=>'<p>'+escapeHtml(m.attacker==="DEU"?"Deutschland":ownerName(m.attacker))+' → '+escapeHtml(countryName(countryByIso[m.target]))+' · '+Math.max(0,m.due-game.dayCount)+' Tage</p>').join("")+'</div>';
@@ -490,7 +490,18 @@ function renderResearchPanel(){
   {id:"artillery",name:"Artillerieentwicklung",desc:"+10 % Stärke aller Landverbände.",cost:190,steel:45},
   {id:"communications",name:"Funk und Aufklärung",desc:"Einheiten sammeln automatisch Erfahrung.",cost:160,steel:35},
   {id:"medicine",name:"Feldmedizin",desc:"Verluste bei Niederlagen werden reduziert.",cost:150,steel:25},
-  {id:"advancedIndustry",name:"Fortgeschrittene Industrie",desc:"+25 % zusätzliche Stahlproduktion.",cost:280,steel:70}
+  {id:"advancedIndustry",name:"Fortgeschrittene Industrie",desc:"+25 % zusätzliche Stahlproduktion.",cost:280,steel:70},
+  {id:"militaryDoctrine",name:"Moderne Militärdoktrin",desc:"+15 % Angriffsstärke.",cost:300,steel:75},
+  {id:"airDefense",name:"Integrierte Luftabwehr",desc:"+20 % Verteidigung.",cost:260,steel:65},
+  {id:"intelligence",name:"Nachrichtendienst",desc:"Schwächt feindliche Überraschungsangriffe.",cost:240,steel:55},
+  {id:"rocketry",name:"Raketenforschung",desc:"+20 % Panzerstärke.",cost:380,steel:100},
+  {id:"navalAviation",name:"Marineflieger",desc:"+20 % Luftwaffen- und Flottenstärke.",cost:330,steel:85},
+  {id:"fieldHospitals",name:"Mobile Feldlazarette",desc:"Weniger Stärkeverlust bei Niederlagen.",cost:220,steel:50},
+  {id:"advancedRadar",name:"Radar und Frühwarnsysteme",desc:"+15 % Verteidigung.",cost:320,steel:80},
+  {id:"automation",name:"Automatisierte Produktion",desc:"+20 % Geld- und Stahlproduktion.",cost:400,steel:110},
+  {id:"eliteTraining",name:"Eliteausbildung",desc:"+5 Stärke pro Training.",cost:350,steel:90},
+  {id:"codebreaking",name:"Kryptoanalyse",desc:"+10 % Angriff gegen KI-Staaten.",cost:290,steel:70},
+  {id:"strategicCommand",name:"Strategisches Oberkommando",desc:"+10 % Einheitenstärke.",cost:420,steel:120}
  ];
  let html=panelHead("Forschung","Technologiebaum");
  techs.forEach(t=>{
@@ -509,8 +520,9 @@ function recruitUnit(type){
 function trainUnit(id){
  const u=game.units.find(x=>x.id===id);if(!u)return;
  if(game.treasury<25||game.steel<8){showToast("Für das Training fehlen 25 Geld oder 8 Stahl.");return}
- if((u.level||1)>=5){showToast("Diese Einheit hat bereits Trainingsstufe 5.");return}
- game.treasury-=25;game.steel-=8;u.xp=(u.xp||0)+25;u.level=(u.level||1)+1;u.strength=Math.min(220,u.strength+10);
+ const level=u.level||1,moneyCost=25+level*5,steelCost=8+Math.floor(level/2);
+ if(game.treasury<moneyCost||game.steel<steelCost){showToast("Benötigt: "+moneyCost+" Geld und "+steelCost+" Stahl.");return}
+ game.treasury-=moneyCost;game.steel-=steelCost;u.xp=(u.xp||0)+25;u.level=level+1;u.strength+=10+(game.research.eliteTraining?5:0);
  game.log.unshift(u.type+" erreicht Trainingsstufe "+u.level+".");saveLocal();renderAll();showToast("Einheit trainiert: +10 Stärke.");
 }
 function selectUnitForMove(id){selectedUnitId=id;orderMode=true;el("orderHint").classList.remove("hidden");el("orderHint").textContent="Marschbefehl: Wähle jetzt das Zielland auf der Karte.";switchPanel("military")}
@@ -575,7 +587,7 @@ function buildStructure(type){
  game.treasury-=cfg.money;game.steel-=cfg.steel;game[cfg.key]++;showToast(cfg.name+" wurde fertiggestellt.");saveLocal();renderAll();
 }
 function researchTech(id){
- const cfg={industry:{money:180,steel:35},logistics:{money:150,steel:30},aviation:{money:210,steel:45},naval:{money:210,steel:50},infantry:{money:170,steel:30},armor:{money:230,steel:55},artillery:{money:190,steel:45},communications:{money:160,steel:35},medicine:{money:150,steel:25},advancedIndustry:{money:280,steel:70}}[id];
+ const cfg={industry:{money:180,steel:35},logistics:{money:150,steel:30},aviation:{money:210,steel:45},naval:{money:210,steel:50},infantry:{money:170,steel:30},armor:{money:230,steel:55},artillery:{money:190,steel:45},communications:{money:160,steel:35},medicine:{money:150,steel:25},advancedIndustry:{money:280,steel:70},militaryDoctrine:{money:300,steel:75},airDefense:{money:260,steel:65},intelligence:{money:240,steel:55},rocketry:{money:380,steel:100},navalAviation:{money:330,steel:85},fieldHospitals:{money:220,steel:50},advancedRadar:{money:320,steel:80},automation:{money:400,steel:110},eliteTraining:{money:350,steel:90},codebreaking:{money:290,steel:70},strategicCommand:{money:420,steel:120}}[id];
  if(!cfg||game.research[id])return;
  if(game.treasury<cfg.money||game.steel<cfg.steel){showToast("Für diese Forschung fehlen Ressourcen.");return}
  game.treasury-=cfg.money;game.steel-=cfg.steel;game.research[id]=true;showToast("Technologie freigeschaltet.");saveLocal();renderAll();
